@@ -762,6 +762,11 @@ window.RB = window.RB || {};
     bgmBtn.innerHTML = `${RB.icon("music")} ${RB.t(st.bgm ? "bgmOn" : "bgmOff")}`;
     bgmBtn.classList.toggle("on", st.bgm);
 
+    const mixBtn = document.getElementById("btn-mixer");
+    mixBtn.innerHTML = `${RB.icon("sliders")} ${RB.t("volBtn")}`;
+
+    syncVolumeUi();
+
     const shkBtn = document.getElementById("btn-shake");
     shkBtn.innerHTML = `${RB.icon("shake")} ${RB.t(st.shake ? "shakeOn" : "shakeOff")}`;
     shkBtn.classList.toggle("on", st.shake);
@@ -807,8 +812,53 @@ window.RB = window.RB || {};
     document.getElementById("q-leg-2").textContent = RB.t("qLegend2");
     document.getElementById("a-leg-1").textContent = RB.t("aLegend1");
     document.getElementById("a-leg-2").textContent = RB.t("aLegend2");
+    document.getElementById("mixer-title").textContent = RB.t("mixerTitle");
+    document.getElementById("mix-lbl-bgm").textContent = RB.t("bgmVolLabel");
+    document.getElementById("mix-lbl-sfx").textContent = RB.t("sfxVolLabel");
     updateTopBar();
     if (currentScreen === "hub") switchTab(currentTab);
+  }
+
+  function syncVolumeUi() {
+    const st = window.RB.state;
+    const bPct = Math.round((typeof st.bgmVol === "number" ? st.bgmVol : 0.5) * 100);
+    const sPct = Math.round((typeof st.sfxVol === "number" ? st.sfxVol : 0.35) * 100);
+    const ids = [
+      ["mix-bgm-vol", "mix-bgm-pct", bPct],
+      ["set-bgm-vol", "set-bgm-pct", bPct],
+      ["mix-sfx-vol", "mix-sfx-pct", sPct],
+      ["set-sfx-vol", "set-sfx-pct", sPct],
+    ];
+    for (const [slId, pctId, val] of ids) {
+      const sl = document.getElementById(slId);
+      const pc = document.getElementById(pctId);
+      if (sl) sl.value = String(val);
+      if (pc) pc.textContent = `${val}%`;
+    }
+  }
+
+  function setBgmVolume(pct) {
+    const RB = window.RB;
+    const v = Math.max(0, Math.min(1, Number(pct) / 100));
+    RB.state.bgmVol = v;
+    if (v > 0 && !RB.state.bgm) RB.state.bgm = true;
+    RB.Audio.unlockAudio();
+    RB.saveState();
+    RB.Audio.syncVolumes();
+    updateTopBar();
+  }
+
+  function setSfxVolume(pct) {
+    const RB = window.RB;
+    const v = Math.max(0, Math.min(1, Number(pct) / 100));
+    RB.state.sfxVol = v;
+    if (v > 0 && !RB.state.sfx) {
+      RB.state.sfx = true;
+      RB.Audio.preloadSfx();
+    }
+    RB.saveState();
+    RB.Audio.syncVolumes();
+    updateTopBar();
   }
 
   function openSettingsModal() {
@@ -817,6 +867,9 @@ window.RB = window.RB || {};
     const sec = Math.floor((Date.now() - st.startTime) / 1000);
     const m = Math.floor(sec / 60), s = sec % 60;
     document.getElementById("set-title").textContent = RB.t("settingsTitle");
+    document.getElementById("set-lbl-bgm-vol").textContent = RB.t("bgmVolLabel");
+    document.getElementById("set-lbl-sfx-vol").textContent = RB.t("sfxVolLabel");
+    syncVolumeUi();
     document.getElementById("set-lbl-crt").textContent = RB.t("crtLabel");
     document.getElementById("set-lbl-shake").textContent = RB.t("shakeLabel");
     document.getElementById("set-lbl-lang").textContent = RB.t("langLabel");
@@ -907,14 +960,42 @@ window.RB = window.RB || {};
       clearTouchSelection();
     });
 
-    // トップバー設定
+    // トップバー設定＆リアルタイム音量ミキサー
     document.getElementById("btn-sfx").addEventListener("click", () => {
       RB.state.sfx = !RB.state.sfx;
       RB.saveState();
       if (RB.state.sfx) RB.Audio.preloadSfx();
       updateTopBar();
     });
-    document.getElementById("btn-bgm").addEventListener("click", () => { RB.state.bgm = !RB.state.bgm; RB.saveState(); RB.Audio.syncBgm(); updateTopBar(); });
+    document.getElementById("btn-bgm").addEventListener("click", () => {
+      RB.state.bgm = !RB.state.bgm;
+      RB.Audio.unlockAudio();
+      RB.saveState();
+      RB.Audio.syncBgm();
+      updateTopBar();
+    });
+
+    const mixerEl = document.getElementById("audio-mixer");
+    document.getElementById("btn-mixer").addEventListener("click", e => {
+      e.stopPropagation();
+      mixerEl.classList.toggle("show");
+      syncVolumeUi();
+    });
+    document.getElementById("btn-mixer-close").addEventListener("click", () => mixerEl.classList.remove("show"));
+    document.addEventListener("click", e => {
+      if (mixerEl.classList.contains("show") && !e.target.closest("#audio-mixer") && !e.target.closest("#btn-mixer")) {
+        mixerEl.classList.remove("show");
+      }
+    });
+
+    for (const id of ["mix-bgm-vol", "set-bgm-vol"]) {
+      document.getElementById(id).addEventListener("input", e => setBgmVolume(e.target.value));
+    }
+    for (const id of ["mix-sfx-vol", "set-sfx-vol"]) {
+      const el = document.getElementById(id);
+      el.addEventListener("input", e => setSfxVolume(e.target.value));
+      el.addEventListener("change", () => RB.Audio.buy());
+    }
     document.getElementById("btn-shake").addEventListener("click", () => { RB.state.shake = !RB.state.shake; RB.Game.run.shake = 0; RB.saveState(); updateTopBar(); });
     document.getElementById("btn-lang").addEventListener("click", () => {
       RB.state.lang = RB.state.lang === "ja" ? "en" : "ja";

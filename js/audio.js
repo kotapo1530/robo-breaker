@@ -1,9 +1,10 @@
 /* ============================================================================
-   ROBO BREAKER // CC0 REAL AUDIO ENGINE
+   ROBO BREAKER // CC0 REAL AUDIO ENGINE (MIXED & VOLUME-CONTROLLED)
    - 100% CC0（パブリックドメイン）人間制作BGM＆効果音ファイル再生エンジン
    - BGM: ハブ曲(Space City) ⇔ バトル曲(Space Battle) クロスフェード＆FEVERテンポUP
-   - SE : Web Audio API プリロード再生（ゼロ遅延・同時発音・コンプレッサー付き）
-          ※file://直開き時は自動的に HTMLAudioElement プールへフォールバック
+   - SE : Web Audio API プリロード再生（最大同時発音数制限・ローパス・コンプレッサー・
+          大群戦向けスロットル制御付きで200体処理中でも耳に優しいサウンド）
+   - 音量: BGM / SE 独立リアルタイム音量スライダー（0〜100%）対応
 ============================================================================ */
 window.RB = window.RB || {};
 
@@ -34,14 +35,19 @@ window.RB = window.RB || {};
     clear: "assets/audio/clear.mp3",
   };
 
+  const MAX_VOICES = 8;
+
   let ctx = null;
   let comp = null;
+  let sfxFilter = null;
   let sfxMaster = null;
   const buffers = {};
   let preloaded = false;
   let unlocked = false;
+  let activeVoices = 0;
+  let fallbackVoices = 0;
 
-  // BGMプレイヤー2本（クロスフェード用）
+  // BGMプレイヤー2本（クロスフェード用・初回クリックまで遅延読込）
   const bgmTracks = {
     hub: createBgmTrack(BGM_URLS.hub),
     battle: createBgmTrack(BGM_URLS.battle),
@@ -50,12 +56,23 @@ window.RB = window.RB || {};
   let isFever = false;
   let fadeTimer = null;
 
-  // SEスロットル＆回収ピッチ階段
+  // 大群戦でもうるさくならないカテゴリ別クールダウン管理
   let lastShotMs = 0;
   let lastBoomMs = 0;
+  let lastBigBoomMs = 0;
   let lastPickupMs = 0;
   let pickupStep = 0;
-  const PICKUP_RATES = [0.92, 1.0, 1.08, 1.16, 1.25, 1.35, 1.46, 1.58];
+  const PICKUP_RATES = [0.92, 1.0, 1.08, 1.15, 1.24, 1.33, 1.42, 1.52];
+
+  function getBgmVol() {
+    const st = window.RB.state;
+    return st && typeof st.bgmVol === "number" ? Math.max(0, Math.min(1, st.bgmVol)) : 0.5;
+  }
+
+  function getSfxVol() {
+    const st = window.RB.state;
+    return st && typeof st.sfxVol === "number" ? Math.max(0, Math.min(1, st.sfxVol)) : 0.35;
+  }
 
   function createBgmTrack(url) {
     const a = new Audio(url);
@@ -71,19 +88,30 @@ window.RB = window.RB || {};
       if (AC) {
         ctx = new AC();
         comp = ctx.createDynamicsCompressor();
-        comp.threshold.value = -12;
-        comp.knee.value = 16;
-        comp.ratio.value = 6;
-        comp.attack.value = 0.004;
-        comp.release.value = 0.12;
+        comp.threshold.value = -16;
+        comp.knee.value = 18;
+        comp.ratio.value = 8;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.14;
+
+        // 高域の耳に刺さる成分を丸めるローパスフィルタ
+        sfxFilter = ctx.createBiquadFilter();
+        sfxFilter.type = "lowpass";
+        sfxFilter.frequency.value = 6200;
+        sfxFilter.Q.value = 0.7;
 
         sfxMaster = ctx.createGain();
-        sfxMaster.gain.value = 0.85;
-        sfxMaster.connect(comp);
+        sfxMaster.gain.value = getSfxVol();
+
+        sfxMaster.connect(sfxFilter);
+        sfxFilter.connect(comp);
         comp.connect(ctx.destination);
       }
     }
     if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+    if (sfxMaster && ctx) {
+      sfxMaster.gain.setTargetAtTime(getSfxVol(), ctx.currentTime, 0.02);
+    }
     return ctx;
   }
 
@@ -106,51 +134,88 @@ window.RB = window.RB || {};
     }
   }
 
-  function playSfx(key, vol = 0.45, rate = 1.0, maxDur = 0) {
-    if (!window.RB.state || !window.RB.state.sfx) return;
+  function playSfx(key, vol = 0.35, rate = 1.0, maxDur = 0, priority = false) {
+    const st = window.RB.state;
+    const sv = getSfxVol();
+    if (!st || !st.sfx || sv <= 0.001) return;
     if (!preloaded) preloadSfx();
+
+    const cap = priority ? MAX_VOICES + 3 : MAX_VOICES;
+    if (activeVoices >= cap) return;
+
     const c = ensureWebAudio();
     const buf = buffers[key];
     if (c && buf && c.state === "running") {
       const src = c.createBufferSource();
       const g = c.createGain();
       src.buffer = buf;
-      src.playbackRate.value = Math.max(0.5, Math.min(2.2, rate));
-      g.gain.setValueAtTime(vol, c.currentTime);
-      if (maxDur > 0 && maxDur < buf.duration) {
-        g.gain.setValueAtTime(vol, c.currentTime + Math.max(0.02, maxDur - 0.08));
-        g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + maxDur);
-      }
+      src.playbackRate.value = Math.max(0.5, Math.min(2.0, rate));
+      // 短いフェードイン＆フェードアウトでブチッというノイズを防ぐ
+      const now = c.currentTime;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.008);
+      const dur = maxDur > 0 && maxDur < buf.duration ? maxDur : buf.duration;
+      const endAt = now + Math.max(0.04, dur / Math.max(0.5, rate));
+      g.gain.setValueAtTime(vol, Math.max(now + 0.015, endAt - 0.05));
+      g.gain.exponentialRampToValueAtTime(0.0001, endAt);
+
       src.connect(g);
       g.connect(sfxMaster);
-      src.start(c.currentTime);
-      if (maxDur > 0) src.stop(c.currentTime + maxDur + 0.02);
+      activeVoices++;
+      src.onended = () => {
+        activeVoices = Math.max(0, activeVoices - 1);
+      };
+      src.start(now);
+      if (maxDur > 0) src.stop(endAt + 0.02);
       return;
     }
 
-    // フォールバック再生（HTMLAudio）
+    // フォールバック再生（HTMLAudio・こちらも同時上限あり）
+    if (fallbackVoices >= 4) return;
     const url = SFX_URLS[key];
     if (!url) return;
     try {
       const a = new Audio(url);
-      a.volume = Math.max(0, Math.min(1, vol));
+      a.volume = Math.max(0, Math.min(1, vol * sv));
       a.playbackRate = Math.max(0.5, Math.min(2.0, rate));
-      a.play().catch(() => {});
-      if (maxDur > 0) setTimeout(() => { a.pause(); }, maxDur * 1000);
+      fallbackVoices++;
+      const done = () => { fallbackVoices = Math.max(0, fallbackVoices - 1); };
+      a.onended = done;
+      a.onerror = done;
+      a.play().catch(done);
+      if (maxDur > 0) setTimeout(() => { a.pause(); done(); }, maxDur * 1000);
     } catch {}
   }
 
-  function syncBgm() {
+  function targetBgmVolumes() {
     const st = window.RB.state;
-    const bgmOn = Boolean(st && st.bgm && unlocked);
-    const hubVol = bgmOn && activeMode === "hub" ? 0.34 : 0;
-    const batVol = bgmOn && activeMode === "battle" ? (isFever ? 0.42 : 0.36) : 0;
+    const bv = getBgmVol();
+    const bgmOn = Boolean(st && st.bgm && unlocked && bv > 0.001);
+    const hubBase = Math.min(0.85, 0.56 * bv);
+    const batBase = Math.min(0.85, (isFever ? 0.64 : 0.58) * bv);
+    return {
+      bgmOn,
+      hubVol: bgmOn && activeMode === "hub" ? hubBase : 0,
+      batVol: bgmOn && activeMode === "battle" ? batBase : 0,
+    };
+  }
 
-    bgmTracks.battle.playbackRate = isFever ? 1.1 : 1.0;
+  function syncBgm(immediate = false) {
+    const { bgmOn, hubVol, batVol } = targetBgmVolumes();
+    bgmTracks.battle.playbackRate = isFever ? 1.08 : 1.0;
 
     if (bgmOn) {
       if (activeMode === "hub" && bgmTracks.hub.paused) bgmTracks.hub.play().catch(() => {});
       if (activeMode === "battle" && bgmTracks.battle.paused) bgmTracks.battle.play().catch(() => {});
+    }
+
+    if (immediate) {
+      if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+      bgmTracks.hub.volume = hubVol;
+      bgmTracks.battle.volume = batVol;
+      if (hubVol === 0 && !bgmTracks.hub.paused) bgmTracks.hub.pause();
+      if (batVol === 0 && !bgmTracks.battle.paused) bgmTracks.battle.pause();
+      return;
     }
 
     if (fadeTimer) clearInterval(fadeTimer);
@@ -176,6 +241,13 @@ window.RB = window.RB || {};
     }, 35);
   }
 
+  function syncVolumes() {
+    if (sfxMaster && ctx) {
+      sfxMaster.gain.setTargetAtTime(getSfxVol(), ctx.currentTime, 0.015);
+    }
+    if (unlocked) syncBgm(true);
+  }
+
   function unlockAudio() {
     unlocked = true;
     ensureWebAudio();
@@ -196,84 +268,89 @@ window.RB = window.RB || {};
     },
 
     syncBgm,
+    syncVolumes,
     preloadSfx,
+    unlockAudio,
 
     shot(kind) {
       const now = performance.now();
-      if (now - lastShotMs < 52) return;
+      if (now - lastShotMs < 130) return;
       lastShotMs = now;
       const jitter = 0.94 + Math.random() * 0.12;
 
       if (kind === "sniper") {
-        playSfx("shot_sniper", 0.36, jitter);
+        playSfx("shot_sniper", 0.24, jitter, 0.24);
       } else if (kind === "missile") {
-        playSfx("shot_missile", 0.28, jitter * 0.95);
+        playSfx("shot_missile", 0.18, jitter * 0.95, 0.22);
       } else if (kind === "berserk") {
-        playSfx("shot_berserk", 0.3, 1.1 + Math.random() * 0.2);
+        playSfx("shot_berserk", 0.18, 1.1 + Math.random() * 0.15, 0.18);
       } else if (kind === "gravity") {
-        playSfx("shot_gravity", 0.42, 0.9, 0.85);
+        playSfx("shot_gravity", 0.26, 0.9, 0.55);
       } else if (kind === "sweep") {
-        playSfx("shot_sweep", 0.36, 0.85, 0.7);
+        playSfx("shot_sweep", 0.22, 0.88, 0.45);
       } else if (kind === "nova") {
-        playSfx("explosion", 0.38, 1.05, 0.65);
+        playSfx("explosion", 0.24, 1.05, 0.42);
       } else if (kind === "orbital") {
-        playSfx("shot_orbital", 0.44, 0.95, 0.9);
-        playSfx("explosion", 0.48, 0.82, 0.9);
+        playSfx("shot_orbital", 0.28, 0.95, 0.65);
       } else {
-        playSfx("shot_striker", 0.2, jitter * 1.08, 0.22);
+        playSfx("shot_striker", 0.15, jitter * 1.06, 0.16);
       }
     },
 
     boom(big) {
       const now = performance.now();
-      if (!big && now - lastBoomMs < 46) return;
-      lastBoomMs = now;
       if (big) {
-        playSfx("explosion", 0.62, 0.78);
-        playSfx("clear", 0.35, 1.05, 1.1);
+        if (now - lastBigBoomMs < 240) return;
+        lastBigBoomMs = now;
+        playSfx("explosion", 0.44, 0.8, 0.8, true);
+        playSfx("clear", 0.22, 1.04, 0.85, true);
       } else {
-        playSfx("boom_small", 0.22, 0.95 + Math.random() * 0.25, 0.22);
+        if (now - lastBoomMs < 115) return;
+        lastBoomMs = now;
+        playSfx("boom_small", 0.18, 0.96 + Math.random() * 0.2, 0.18);
       }
     },
 
     pickup(isCore) {
       const now = performance.now();
-      if (now - lastPickupMs > 420) pickupStep = 0;
+      if (!isCore && now - lastPickupMs < 88) return;
+      if (isCore && now - lastPickupMs < 65) return;
+      if (now - lastPickupMs > 460) pickupStep = 0;
       lastPickupMs = now;
       if (isCore) {
-        playSfx("pickup_core", 0.42, 1.05);
+        playSfx("pickup_core", 0.28, 1.04, 0.22);
       } else {
         const rate = PICKUP_RATES[Math.min(pickupStep++, PICKUP_RATES.length - 1)];
-        playSfx("pickup", 0.2, rate, 0.22);
+        playSfx("pickup", 0.15, rate, 0.16);
       }
     },
 
     rally() {
-      playSfx("rally", 0.46, 1.05, 0.75);
+      playSfx("rally", 0.32, 1.04, 0.55, true);
     },
 
     warning() {
-      playSfx("warning", 0.38, 1.0, 1.35);
+      playSfx("warning", 0.3, 1.0, 1.1, true);
     },
 
     buy() {
-      playSfx("buy", 0.44, 1.05);
+      playSfx("buy", 0.34, 1.04, 0.25, true);
     },
 
     reboot() {
-      playSfx("reboot", 0.55, 1.0, 1.5);
+      playSfx("reboot", 0.44, 1.0, 1.25, true);
     },
 
     achievement() {
-      playSfx("achievement", 0.52, 1.0);
+      playSfx("achievement", 0.4, 1.0, 0.9, true);
     },
 
     runEnd() {
-      playSfx("run_end", 0.42, 0.92);
+      playSfx("run_end", 0.34, 0.94, 0.8, true);
     },
 
     clear() {
-      playSfx("clear", 0.6, 1.0);
+      playSfx("clear", 0.48, 1.0, 1.4, true);
     },
   };
 })();

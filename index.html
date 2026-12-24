@@ -48,11 +48,30 @@
     <div class="top-actions">
       <button class="icon-btn" id="btn-bgm"></button>
       <button class="icon-btn" id="btn-sfx"></button>
+      <button class="icon-btn" id="btn-mixer"></button>
       <button class="icon-btn" id="btn-shake"></button>
       <button class="icon-btn" id="btn-lang"></button>
       <button class="icon-btn" id="btn-settings"></button>
     </div>
   </header>
+
+  <!-- AUDIO MIXER POPOVER (USABLE IN HUB & MID-BATTLE) -->
+  <div id="audio-mixer" class="audio-mixer">
+    <div class="mixer-head">
+      <span id="mixer-title">サウンド音量調整</span>
+      <button class="mixer-close" id="btn-mixer-close">×</button>
+    </div>
+    <div class="vol-row">
+      <label for="mix-bgm-vol" id="mix-lbl-bgm">BGM 音量</label>
+      <input type="range" id="mix-bgm-vol" class="vol-slider" min="0" max="100" step="1" value="50" />
+      <span class="mono vol-pct" id="mix-bgm-pct">50%</span>
+    </div>
+    <div class="vol-row">
+      <label for="mix-sfx-vol" id="mix-lbl-sfx">SE 音量</label>
+      <input type="range" id="mix-sfx-vol" class="vol-slider" min="0" max="100" step="1" value="35" />
+      <span class="mono vol-pct" id="mix-sfx-pct">35%</span>
+    </div>
+  </div>
 
   <!-- SCREEN 1: HUB (7 TABS: TECH / QUANTUM / ASCENSION / SECTORS / MODULES / CHALLENGES / TROPHIES) -->
   <main id="screen-hub" class="screen active">
@@ -296,6 +315,20 @@
   <div id="modal-settings" class="modal-backdrop">
     <div class="modal-card">
       <h2 id="set-title">SETTINGS</h2>
+      <div class="settings-row">
+        <span id="set-lbl-bgm-vol">BGM 音量</span>
+        <div class="set-vol-wrap">
+          <input type="range" id="set-bgm-vol" class="vol-slider" min="0" max="100" step="1" value="50" />
+          <span class="mono vol-pct" id="set-bgm-pct">50%</span>
+        </div>
+      </div>
+      <div class="settings-row">
+        <span id="set-lbl-sfx-vol">SE 音量</span>
+        <div class="set-vol-wrap">
+          <input type="range" id="set-sfx-vol" class="vol-slider" min="0" max="100" step="1" value="35" />
+          <span class="mono vol-pct" id="set-sfx-pct">35%</span>
+        </div>
+      </div>
       <div class="settings-row">
         <span id="set-lbl-crt">CRT</span>
         <button class="icon-btn" id="set-btn-crt">ON</button>

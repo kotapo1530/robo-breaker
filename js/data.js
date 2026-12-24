@@ -1140,8 +1140,10 @@ window.RB = window.RB || {};
       startTime: Date.now(),
       cleared: false,
       lang: "ja",
-      sfx: false, // 初期ミュート（上バーからいつでもON可）
-      bgm: false,
+      sfx: true,
+      bgm: true,
+      bgmVol: 0.5,
+      sfxVol: 0.35,
       crt: true,
       shake: true,
       speed: 1,
@@ -1166,6 +1168,8 @@ window.RB = window.RB || {};
         completedChallenges: { ...(p.completedChallenges || {}) },
         achievements: { ...(p.achievements || {}) },
         sectorBossKills: bk,
+        bgmVol: typeof p.bgmVol === "number" ? Math.max(0, Math.min(1, p.bgmVol)) : 0.5,
+        sfxVol: typeof p.sfxVol === "number" ? Math.max(0, Math.min(1, p.sfxVol)) : 0.35,
       };
     } catch {
       return createInitialState();

@@ -57,6 +57,7 @@ window.RB = window.RB || {};
     challenge: '<polygon points="12 2 22 20 2 20"/><line x1="12" y1="9" x2="12" y2="14"/><circle cx="12" cy="17" r="0.8"/>',
     dread: '<polygon points="12 2 22 9 19 21 5 21 2 9"/><path d="M6 11h12M12 2v19"/>',
     heal: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+    sliders: '<line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2"/>',
   };
 
   window.RB.icon = function (name, cls = "") {
