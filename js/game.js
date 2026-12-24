@@ -733,7 +733,7 @@ window.RB = window.RB || {};
       r.recoil = Math.max(0, r.recoil - dt * 10);
       r.rushing = false;
 
-      const feverSpd = run.feverLeft > 0 ? 1.75 : 1.0;
+      const feverSpd = run.feverLeft > 0 ? 1.22 : 1.0;
       let spdBuff = feverSpd;
       let dmgBuff = 1.0;
       r.buffed = run.feverLeft > 0;
@@ -746,9 +746,9 @@ window.RB = window.RB || {};
           ? 2800
           : (isCommanding ? s.cmdAuraRadius * 1.15 : s.cmdAuraRadius);
         if (distToAura <= auraR) {
-          const syncBonus = isCommanding ? (1 + s.cmdSyncLv * 0.3) : 1;
-          spdBuff = (isCommanding ? s.cmdAuraBoost * 1.45 * syncBonus : s.cmdAuraBoost) * feverSpd;
-          dmgBuff = (isCommanding ? (1.35 + s.cmdOverdriveLv * 0.25) : 1.15) * (isCommanding && s.cmdOverclockMod ? 1.8 : 1);
+          const syncBonus = isCommanding ? (1 + s.cmdSyncLv * 0.18) : 1;
+          spdBuff = (isCommanding ? s.cmdAuraBoost * 1.22 * syncBonus : s.cmdAuraBoost) * feverSpd;
+          dmgBuff = (isCommanding ? (1.25 + s.cmdOverdriveLv * 0.25) : 1.12) * (isCommanding && s.cmdOverclockMod ? 1.8 : 1);
           r.buffed = true;
           if (isCommanding || rallyPt) {
             r.linked = true;
@@ -756,8 +756,24 @@ window.RB = window.RB || {};
           }
         }
       }
-      r.cd -= dt * spdBuff;
-      r.cd2 -= dt * spdBuff;
+      // 見た目の連射速度は最大3.2倍に抑え、超過分の速度強化はすべて追加ダメージへ変換！
+      const rawRate = s.spdMult * spdBuff;
+      const visualRate = Math.min(3.2, rawRate);
+      const speedOverflowDmg = rawRate > 3.2 ? rawRate / 3.2 : 1;
+      dmgBuff *= speedOverflowDmg;
+      const fireDrain = visualRate / Math.max(0.5, s.spdMult);
+      r.cd -= dt * fireDrain;
+      r.cd2 -= dt * fireDrain;
+
+      // 攻撃の連射速度はspdMultそのまま維持しつつ、機体の飛行速度は目で追える上品な上限にソフトキャップ
+      const flightMult = Math.min(1.55, 1 + Math.log1p(Math.max(0, s.spdMult * spdBuff - 1)) * 0.24);
+      const sweeperFlightMult = Math.min(1.8, 1 + Math.log1p(Math.max(0, s.spdMult * s.sweeperSpdMult - 1)) * 0.28);
+      const steerTo = (targetAng, rate) => {
+        let diff = targetAng - r.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        r.angle += diff * Math.min(1, dt * rate);
+      };
 
       if (r.role === "sweeper") {
         let targetGem = null, bestD = Infinity;
@@ -765,20 +781,20 @@ window.RB = window.RB || {};
           const d = Math.hypot(g.x - r.x, g.y - r.y);
           if (d < bestD) { bestD = d; targetGem = g; }
         }
-        const spd = 240 * s.spdMult * s.sweeperSpdMult * (isCommanding ? 1.5 : 1.0);
+        const spd = 165 * sweeperFlightMult * (isCommanding ? 1.18 : 1.0);
         if (targetGem) {
           const dx = targetGem.x - r.x, dy = targetGem.y - r.y;
           const dist = Math.hypot(dx, dy) || 1;
-          r.vx += ((dx / dist) * spd - r.vx) * Math.min(1, dt * 8);
-          r.vy += ((dy / dist) * spd - r.vy) * Math.min(1, dt * 8);
-          r.angle = Math.atan2(r.vy, r.vx);
+          r.vx += ((dx / dist) * spd - r.vx) * Math.min(1, dt * 5.5);
+          r.vy += ((dy / dist) * spd - r.vy) * Math.min(1, dt * 5.5);
+          if (Math.hypot(r.vx, r.vy) > 8) steerTo(Math.atan2(r.vy, r.vx), 9);
         } else {
           const base = rallyPt || { x: run.w / 2, y: run.h / 2 };
-          const cx = base.x + Math.cos(run.clock * 1.8 + r.bob) * 90;
-          const cy = base.y + Math.sin(run.clock * 1.5 + r.bob) * 70;
-          r.vx += ((cx - r.x) * 2.4 - r.vx) * Math.min(1, dt * 5);
-          r.vy += ((cy - r.y) * 2.4 - r.vy) * Math.min(1, dt * 5);
-          r.angle = Math.atan2(r.vy, r.vx);
+          const cx = base.x + Math.cos(run.clock * 1.3 + r.bob) * 90;
+          const cy = base.y + Math.sin(run.clock * 1.1 + r.bob) * 70;
+          r.vx += ((cx - r.x) * 1.8 - r.vx) * Math.min(1, dt * 4);
+          r.vy += ((cy - r.y) * 1.8 - r.vy) * Math.min(1, dt * 4);
+          if (Math.hypot(r.vx, r.vy) > 8) steerTo(Math.atan2(r.vy, r.vx), 7);
         }
       } else {
         const distToRally = rallyPt ? Math.hypot(rallyPt.x - r.x, rallyPt.y - r.y) : 0;
@@ -788,19 +804,19 @@ window.RB = window.RB || {};
           if (Math.hypot(r.target.x - rallyPt.x, r.target.y - rallyPt.y) > 225) r.target = null;
         }
         if (!r.target || r.target.hp <= 0) {
-          r.target = pickTarget(r, r.role === "sniper" || r.role === "missile" || r.role === "titan", rallyPt);
+          r.target = pickTarget(r, r.role === "sniper" || r.role === "missile" || r.role === "titan" || r.role === "dreadnought", rallyPt);
         }
 
         if (mustRush) {
           r.rushing = true;
           const dx = rallyPt.x - r.x, dy = rallyPt.y - r.y;
           const d = Math.hypot(dx, dy) || 1;
-          const rushSpd = 330 * s.spdMult;
-          r.vx += ((dx / d) * rushSpd - r.vx) * Math.min(1, dt * 9);
-          r.vy += ((dy / d) * rushSpd - r.vy) * Math.min(1, dt * 9);
-          r.angle = Math.atan2(dy, dx);
-          if (Math.random() < 0.45) {
-            addParticle({ x: r.x - (dx / d) * 10, y: r.y - (dy / d) * 10, vx: -r.vx * 0.28, vy: -r.vy * 0.28, size: 2.2, color: "#5ceeff", life: 0.42 });
+          const rushSpd = (r.role === "titan" || r.role === "dreadnought" ? 130 : 195) * flightMult;
+          r.vx += ((dx / d) * rushSpd - r.vx) * Math.min(1, dt * 5.5);
+          r.vy += ((dy / d) * rushSpd - r.vy) * Math.min(1, dt * 5.5);
+          steerTo(Math.atan2(dy, dx), 10);
+          if (Math.random() < 0.35) {
+            addParticle({ x: r.x - (dx / d) * 10, y: r.y - (dy / d) * 10, vx: -r.vx * 0.25, vy: -r.vy * 0.25, size: 2.2, color: "#5ceeff", life: 0.42 });
           }
         }
 
@@ -809,18 +825,18 @@ window.RB = window.RB || {};
           const dx = t.x - r.x, dy = t.y - r.y;
           const dist = Math.hypot(dx, dy) || 1;
           const aimAngle = Math.atan2(dy, dx);
-          if (!mustRush) r.angle = aimAngle;
+          if (!mustRush) steerTo(aimAngle, 12);
 
           if (r.role === "striker") {
             if (!mustRush) {
-              const ideal = rallyPt ? 74 : 92;
-              const moveSpd = 158 * s.spdMult * spdBuff;
-              const dir = dist > ideal + 14 ? 1 : dist < ideal - 22 ? -0.6 : 0;
-              r.vx += ((dx / dist) * moveSpd * dir - (dy / dist) * 42 - r.vx) * Math.min(1, dt * 6);
-              r.vy += ((dy / dist) * moveSpd * dir + (dx / dist) * 42 - r.vy) * Math.min(1, dt * 6);
+              const ideal = rallyPt ? 78 : 98;
+              const moveSpd = 115 * flightMult;
+              const dir = dist > ideal + 16 ? 1 : dist < ideal - 24 ? -0.55 : 0;
+              r.vx += ((dx / dist) * moveSpd * dir - (dy / dist) * 26 - r.vx) * Math.min(1, dt * 4.5);
+              r.vy += ((dy / dist) * moveSpd * dir + (dx / dist) * 26 - r.vy) * Math.min(1, dt * 4.5);
             }
-            if (dist < 190 && r.cd <= 0) {
-              r.cd = 0.43 / s.spdMult;
+            if (dist < 200 && r.cd <= 0) {
+              r.cd = 0.78 / s.spdMult;
               r.recoil = 1;
               RB.Audio.shot("striker");
               const bullets = 1 + s.salvoLv;
@@ -838,15 +854,15 @@ window.RB = window.RB || {};
             }
           } else if (r.role === "sniper") {
             if (!mustRush) {
-              const ideal = rallyPt ? 120 : 230;
-              const moveSpd = 128 * s.spdMult * spdBuff;
-              const dir = dist > ideal + 30 ? 1 : dist < ideal - 40 ? -0.8 : 0;
-              r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 4);
-              r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 4);
+              const ideal = rallyPt ? 125 : 230;
+              const moveSpd = 86 * flightMult;
+              const dir = dist > ideal + 32 ? 1 : dist < ideal - 40 ? -0.7 : 0;
+              r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 3.5);
+              r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 3.5);
             }
             if (dist < 450) {
-              r.charge += dt * s.spdMult * spdBuff;
-              if (r.charge >= 1.2) {
+              r.charge += dt * visualRate;
+              if (r.charge >= 1.65) {
                 r.charge = 0;
                 r.recoil = 1.4;
                 RB.Audio.shot("sniper");
@@ -885,21 +901,21 @@ window.RB = window.RB || {};
             }
           } else if (r.role === "berserker") {
             if (!mustRush) {
-              const moveSpd = 255 * s.spdMult * spdBuff;
-              r.vx += ((dx / dist) * moveSpd - r.vx) * Math.min(1, dt * 7);
-              r.vy += ((dy / dist) * moveSpd - r.vy) * Math.min(1, dt * 7);
+              const moveSpd = 158 * flightMult;
+              r.vx += ((dx / dist) * moveSpd - r.vx) * Math.min(1, dt * 5.2);
+              r.vy += ((dy / dist) * moveSpd - r.vy) * Math.min(1, dt * 5.2);
             }
             if (Math.random() < 0.35) {
               addParticle({ x: r.x - Math.cos(aimAngle) * 10, y: r.y - Math.sin(aimAngle) * 10, vx: -r.vx * 0.25, vy: -r.vy * 0.25, size: 3, color: r.buffed ? "#ffdf6b" : "#ff7a2e", life: 0.5 });
             }
             if (dist <= t.r + 18 && r.cd <= 0) {
-              r.cd = 0.31 / s.spdMult;
+              r.cd = 0.58 / s.spdMult;
               r.recoil = 1.2;
               RB.Audio.shot("berserk");
               const dmg = 2.6 * s.atkMult * dmgBuff;
               damageNode(t, dmg, r.x, r.y);
-              r.vx = -(dx / dist) * 130;
-              r.vy = -(dy / dist) * 130;
+              r.vx = -(dx / dist) * 78;
+              r.vy = -(dy / dist) * 78;
 
               if (s.berserkAuraLv > 0) {
                 const rad = (68 + s.berserkAuraLv * 24) * s.blastScale;
@@ -925,14 +941,14 @@ window.RB = window.RB || {};
             }
           } else if (r.role === "missile") {
             if (!mustRush) {
-              const ideal = rallyPt ? 105 : 200;
-              const moveSpd = 108 * s.spdMult * spdBuff;
-              const dir = dist > ideal + 25 ? 1 : dist < ideal - 35 ? -0.6 : 0;
-              r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 4);
-              r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 4);
+              const ideal = rallyPt ? 110 : 200;
+              const moveSpd = 82 * flightMult;
+              const dir = dist > ideal + 25 ? 1 : dist < ideal - 35 ? -0.55 : 0;
+              r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 3.5);
+              r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 3.5);
             }
             if (dist < 390 && r.cd <= 0) {
-              r.cd = 1.22 / s.spdMult;
+              r.cd = 1.85 / s.spdMult;
               r.recoil = 1.1;
               RB.Audio.shot("missile");
               const count = 2 + s.salvoLv * 2;
@@ -951,13 +967,13 @@ window.RB = window.RB || {};
           } else if (r.role === "carrier") {
             if (!mustRush) {
               const ideal = 210;
-              const moveSpd = 88 * s.spdMult * spdBuff;
-              const dir = dist > ideal + 30 ? 1 : dist < ideal - 35 ? -0.5 : 0;
-              r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 3.5);
-              r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 3.5);
+              const moveSpd = 66 * flightMult;
+              const dir = dist > ideal + 30 ? 1 : dist < ideal - 35 ? -0.45 : 0;
+              r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 3);
+              r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 3);
             }
             if (dist < 470 && r.cd <= 0) {
-              r.cd = 2.05 / s.spdMult;
+              r.cd = 2.65 / s.spdMult;
               r.recoil = 1.3;
               RB.Audio.shot("sweep");
               const dmg = 2.5 * s.atkMult * dmgBuff * (1 + s.carrierTwinLv * 0.6);
@@ -976,13 +992,13 @@ window.RB = window.RB || {};
           } else if (r.role === "gravity") {
             if (!mustRush) {
               const ideal = 175;
-              const moveSpd = 122 * s.spdMult * spdBuff;
-              const dir = dist > ideal + 25 ? 1 : dist < ideal - 35 ? -0.6 : 0;
-              r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 4.5);
-              r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 4.5);
+              const moveSpd = 86 * flightMult;
+              const dir = dist > ideal + 25 ? 1 : dist < ideal - 35 ? -0.55 : 0;
+              r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 3.8);
+              r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 3.8);
             }
             if (dist < 390 && r.cd <= 0) {
-              r.cd = 2.65 / s.spdMult;
+              r.cd = 3.2 / s.spdMult;
               r.recoil = 1.2;
               RB.Audio.shot("gravity");
               run.beams.push({ x1: r.x, y1: r.y, x2: t.x, y2: t.y, color: "#d470ff", life: 1, width: 4 });
@@ -995,12 +1011,12 @@ window.RB = window.RB || {};
             }
           } else if (r.role === "nova") {
             if (!mustRush) {
-              const moveSpd = 218 * s.spdMult * spdBuff;
-              r.vx += ((dx / dist) * moveSpd - r.vx) * Math.min(1, dt * 6);
-              r.vy += ((dy / dist) * moveSpd - r.vy) * Math.min(1, dt * 6);
+              const moveSpd = 135 * flightMult;
+              r.vx += ((dx / dist) * moveSpd - r.vx) * Math.min(1, dt * 4.6);
+              r.vy += ((dy / dist) * moveSpd - r.vy) * Math.min(1, dt * 4.6);
             }
             if (dist < 84 && r.cd <= 0) {
-              r.cd = 1.22 / s.spdMult;
+              r.cd = 1.75 / s.spdMult;
               r.recoil = 1.4;
               RB.Audio.shot("nova");
               const rad = (135 + s.novaSuperLv * 24) * s.blastScale;
@@ -1015,13 +1031,13 @@ window.RB = window.RB || {};
               r.target = null;
             }
           } else if (r.role === "titan") {
-            // 究極決戦機 OMEGA TITAN：極太レーザー＋ホーミング弾幕＋衝撃波の全部乗せ！
+            // 究極決戦機 OMEGA TITAN：重厚な巡航速度＋極太レーザー＋ホーミング弾幕！
             if (!mustRush) {
-              const ideal = 165;
-              const moveSpd = 135 * s.spdMult * spdBuff;
-              const dir = dist > ideal + 25 ? 1 : dist < ideal - 30 ? -0.4 : 0;
-              r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 4);
-              r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 4);
+              const ideal = 175;
+              const moveSpd = 62 * flightMult;
+              const dir = dist > ideal + 25 ? 1 : dist < ideal - 30 ? -0.35 : 0;
+              r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 2.8);
+              r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 2.8);
             }
             const titanMult = Math.max(1, s.titans) * s.titanSynergyMult;
             if (dist < 480 && r.cd <= 0) {
@@ -1050,13 +1066,13 @@ window.RB = window.RB || {};
               }
             }
           } else if (r.role === "dreadnought") {
-            // 第2合体母艦 SOLAR DREADNOUGHT：3方向極太レーザー＋太陽ノヴァ連射！
+            // 第2合体母艦 SOLAR DREADNOUGHT：堂々たる旗艦速度＋3方向極太レーザー＋太陽ノヴァ！
             if (!mustRush) {
-              const ideal = 190;
-              const moveSpd = 120 * s.spdMult * spdBuff;
-              const dir = dist > ideal + 25 ? 1 : dist < ideal - 30 ? -0.35 : 0;
-              r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 3.5);
-              r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 3.5);
+              const ideal = 195;
+              const moveSpd = 56 * flightMult;
+              const dir = dist > ideal + 25 ? 1 : dist < ideal - 30 ? -0.3 : 0;
+              r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 2.5);
+              r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 2.5);
             }
             const dMult = Math.max(1, s.dreadnoughts) * s.titanSynergyMult * 2.2;
             if (dist < 560 && r.cd <= 0) {
@@ -1085,12 +1101,12 @@ window.RB = window.RB || {};
             }
           }
         } else if (rallyPt && !mustRush) {
-          const orbA = run.clock * 2.4 + r.bob;
-          const ox = rallyPt.x + Math.cos(orbA) * 62;
-          const oy = rallyPt.y + Math.sin(orbA) * 62;
-          r.vx += ((ox - r.x) * 3.5 - r.vx) * Math.min(1, dt * 6);
-          r.vy += ((oy - r.y) * 3.5 - r.vy) * Math.min(1, dt * 6);
-          r.angle = Math.atan2(r.vy, r.vx);
+          const orbA = run.clock * 1.45 + r.bob;
+          const ox = rallyPt.x + Math.cos(orbA) * 66;
+          const oy = rallyPt.y + Math.sin(orbA) * 66;
+          r.vx += ((ox - r.x) * 2.2 - r.vx) * Math.min(1, dt * 4);
+          r.vy += ((oy - r.y) * 2.2 - r.vy) * Math.min(1, dt * 4);
+          if (Math.hypot(r.vx, r.vy) > 8) steerTo(Math.atan2(r.vy, r.vx), 8);
         }
       }
 
