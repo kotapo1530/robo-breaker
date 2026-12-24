@@ -1183,6 +1183,10 @@ window.RB = window.RB || {};
   function fmt(n) {
     if (!isFinite(n)) return "MAX";
     const abs = Math.abs(n);
+    if (abs >= 1e33) return n.toExponential(2).replace("+", "");
+    if (abs >= 1e30) return (n / 1e30).toFixed(2) + "No";
+    if (abs >= 1e27) return (n / 1e27).toFixed(2) + "Oc";
+    if (abs >= 1e24) return (n / 1e24).toFixed(2) + "Sp";
     if (abs >= 1e21) return (n / 1e21).toFixed(2) + "Sx";
     if (abs >= 1e18) return (n / 1e18).toFixed(2) + "Qi";
     if (abs >= 1e15) return (n / 1e15).toFixed(2) + "Qa";
