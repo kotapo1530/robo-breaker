@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05080f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>ROBO BREAKER // 6H FULL EDITION</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="crt">
+
+  <!-- TOP HUD -->
+  <header id="topbar">
+    <div class="brand">
+      <div class="logo-mark" id="brand-logo"></div>
+      <span>ROBO BREAKER</span>
+      <span class="ver-tag" id="brand-ver">6H FULL EDITION</span>
+    </div>
+
+    <div class="currencies mono">
+      <div class="c-pill squad" title="Squad Size">
+        <span id="ic-squad"></span>
+        <span id="ui-squad">1機</span>
+      </div>
+      <div class="c-pill bits" title="BITS">
+        <span id="ic-bits"></span>
+        <span id="ui-bits">0</span>
+        <span class="c-lbl">BITS</span>
+      </div>
+      <div class="c-pill cores hidden" id="pill-cores" title="CORES">
+        <span id="ic-cores"></span>
+        <span id="ui-cores">0</span>
+        <span class="c-lbl">CORES</span>
+      </div>
+      <div class="c-pill quanta hidden" id="pill-quanta" title="QUANTA">
+        <span id="ic-quanta"></span>
+        <span id="ui-quanta">0</span>
+        <span class="c-lbl">QUANTA</span>
+      </div>
+      <div class="c-pill astra hidden" id="pill-astra" title="ASTRA">
+        <span id="ic-astra"></span>
+        <span id="ui-astra">0</span>
+        <span class="c-lbl">ASTRA</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-bgm"></button>
+      <button class="icon-btn" id="btn-sfx"></button>
+      <button class="icon-btn" id="btn-shake"></button>
+      <button class="icon-btn" id="btn-lang"></button>
+      <button class="icon-btn" id="btn-settings"></button>
+    </div>
+  </header>
+
+  <!-- SCREEN 1: HUB (7 TABS: TECH / QUANTUM / ASCENSION / SECTORS / MODULES / CHALLENGES / TROPHIES) -->
+  <main id="screen-hub" class="screen active">
+    <nav id="hub-nav">
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-tab="tech">
+          <span id="ic-tab-tech"></span>
+          <span id="lbl-tab-tech">TECH</span>
+        </button>
+        <button class="nav-tab quantum-tab" data-tab="quantum" id="tab-btn-quantum">
+          <span id="ic-tab-quantum"></span>
+          <span id="lbl-tab-quantum">QUANTUM</span>
+          <span class="badge mono" id="badge-quanta">0</span>
+        </button>
+        <button class="nav-tab astra-tab" data-tab="ascension" id="tab-btn-ascension">
+          <span id="ic-tab-astra"></span>
+          <span id="lbl-tab-astra">ASCENSION</span>
+          <span class="badge mono" id="badge-astra">0</span>
+        </button>
+        <button class="nav-tab" data-tab="sectors">
+          <span id="ic-tab-sectors"></span>
+          <span id="lbl-tab-sectors">SECTORS</span>
+          <span class="badge mono" id="badge-sectors">1/10</span>
+        </button>
+        <button class="nav-tab" data-tab="loadout">
+          <span id="ic-tab-loadout"></span>
+          <span id="lbl-tab-loadout">MODULES</span>
+          <span class="badge mono" id="badge-mods">0/2</span>
+        </button>
+        <button class="nav-tab" data-tab="challenges">
+          <span id="ic-tab-chal"></span>
+          <span id="lbl-tab-chal">CHALLENGES</span>
+          <span class="badge mono" id="badge-chal">0/10</span>
+        </button>
+        <button class="nav-tab" data-tab="achievements">
+          <span id="ic-tab-ach"></span>
+          <span id="lbl-tab-ach">TROPHIES</span>
+          <span class="badge mono" id="badge-ach">0/48</span>
+        </button>
+      </div>
+
+      <div class="hub-sector-chip" id="hub-sector-chip">
+        <span class="sec-dot" id="hub-sec-dot"></span>
+        <strong id="hub-sec-name">SECTOR 01 · TRAINING GRID</strong>
+      </div>
+    </nav>
+
+    <!-- PANE 1: TECH TREE -->
+    <section id="pane-tech" class="hub-pane active">
+      <div class="tree-viewport" id="vp-tech">
+        <div class="tree-world" id="world-tech">
+          <svg class="tree-lines" id="tech-lines"></svg>
+          <div id="tech-nodes"></div>
+        </div>
+        <div class="tree-legend">
+          <span id="tech-leg-1"></span><br />
+          <span id="tech-leg-2"></span><strong class="mono" id="tech-progress" style="color:var(--cyan);">0 / 59</strong><span id="tech-leg-tag"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE 2: QUANTUM PRESTIGE TREE -->
+    <section id="pane-quantum" class="hub-pane">
+      <div class="tree-viewport quantum-bg" id="vp-quantum">
+        <div class="tree-world" id="world-quantum">
+          <svg class="tree-lines" id="quantum-lines"></svg>
+          <div id="quantum-nodes"></div>
+        </div>
+        <div class="tree-legend">
+          <span id="q-leg-1"></span><br />
+          <span id="q-leg-2"></span><strong class="mono" id="q-progress" style="color:var(--quanta);">0 / 24</strong>
+        </div>
+
+        <div id="quantum-reboot-box">
+          <h4 id="reboot-title">QUANTUM REBOOT</h4>
+          <p id="reboot-desc"></p>
+          <button class="reboot-btn" id="btn-do-reboot" disabled></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE 3: STELLAR ASCENSION TREE (TIER-2 PRESTIGE) -->
+    <section id="pane-ascension" class="hub-pane">
+      <div class="tree-viewport astra-bg" id="vp-ascension">
+        <div class="tree-world" id="world-ascension">
+          <svg class="tree-lines" id="ascension-lines"></svg>
+          <div id="ascension-nodes"></div>
+        </div>
+        <div class="tree-legend">
+          <span id="a-leg-1"></span><br />
+          <span id="a-leg-2"></span><strong class="mono" id="a-progress" style="color:var(--gold);">0 / 19</strong>
+        </div>
+
+        <div id="astra-reboot-box">
+          <h4 id="ascend-title">STELLAR ASCENSION</h4>
+          <p id="ascend-desc"></p>
+          <button class="reboot-btn astra-btn" id="btn-do-ascend" disabled></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANE 4: SECTORS (10 SECTORS) -->
+    <section id="pane-sectors" class="hub-pane">
+      <div class="pane-head">
+        <div>
+          <h2 id="sec-head-title">DEPLOY SECTORS</h2>
+          <p id="sec-head-sub"></p>
+        </div>
+      </div>
+      <div class="sector-grid" id="sector-grid"></div>
+    </section>
+
+    <!-- PANE 5: COMMANDER MODULES (LOADOUT) -->
+    <section id="pane-loadout" class="hub-pane">
+      <div class="pane-head">
+        <div>
+          <h2 id="loadout-head-title">COMMANDER MODULES</h2>
+          <p id="loadout-head-sub"></p>
+        </div>
+      </div>
+      <div class="slots-bar" id="mod-slots"></div>
+      <div class="mod-grid" id="mod-grid"></div>
+    </section>
+
+    <!-- PANE 6: TACTICAL CHALLENGES (10 MISSIONS) -->
+    <section id="pane-challenges" class="hub-pane">
+      <div class="pane-head">
+        <div>
+          <h2 id="chal-head-title">TACTICAL CHALLENGES</h2>
+          <p id="chal-head-sub"></p>
+        </div>
+      </div>
+      <div class="chal-grid" id="chal-grid"></div>
+    </section>
+
+    <!-- PANE 7: ACHIEVEMENTS (48 TROPHIES) -->
+    <section id="pane-achievements" class="hub-pane">
+      <div class="pane-head">
+        <div>
+          <h2 id="ach-head-title">ACHIEVEMENTS</h2>
+          <p id="ach-head-sub"></p>
+        </div>
+      </div>
+      <div class="ach-grid" id="ach-grid"></div>
+    </section>
+
+    <div id="hub-footer">
+      <button class="sub-btn" id="btn-center"></button>
+      <button class="cta-btn" id="btn-start-run"></button>
+    </div>
+  </main>
+
+  <!-- SHARED NODE TOOLTIP -->
+  <div id="node-tooltip">
+    <div class="tt-title">
+      <span id="tt-name"></span>
+      <span class="mono" id="tt-lv" style="font-size:11px;color:var(--muted);"></span>
+    </div>
+    <div class="tt-desc" id="tt-desc"></div>
+    <div class="tt-effect mono" id="tt-effect"></div>
+    <div class="tt-cost" id="tt-cost"></div>
+    <div class="tt-touch-actions" id="tt-touch-actions">
+      <button class="tt-buy-btn" id="tt-buy-btn">UPGRADE</button>
+      <button class="tt-close-btn" id="tt-close-btn">×</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: BATTLE ARENA -->
+  <main id="screen-play" class="screen">
+    <div id="play-hud">
+      <div class="sector-pill-play mono" id="play-sector-pill">SECTOR 01</div>
+      <div class="timer-wrap">
+        <div id="timer-fill"></div>
+        <div id="timer-text" class="mono">14.0s</div>
+      </div>
+      <div class="run-stats mono">
+        <span><span id="lbl-hud-enemies">敵</span> <strong id="hud-enemies" style="color:#ff9bb0;">0</strong></span>
+        <span><span id="lbl-hud-kills">破壊</span> <strong id="hud-kills">0</strong></span>
+        <span><span id="lbl-hud-earned">獲得</span> <strong id="hud-earned" style="color:#ff7390;">+0</strong></span>
+        <span class="combo" id="hud-combo"></span>
+      </div>
+      <button class="icon-btn" id="btn-speed"></button>
+      <button class="icon-btn" id="btn-end-run"></button>
+    </div>
+
+    <div id="chal-banner-play">
+      <span id="chal-banner-title"></span>
+      <span id="chal-banner-goal"></span>
+    </div>
+
+    <div id="arena-frame">
+      <canvas id="game-canvas"></canvas>
+
+      <div id="boss-warning">
+        <div class="bw-title mono" id="bw-title">WARNING // TITAN DETECTED</div>
+        <div class="bw-sub" id="bw-sub"></div>
+      </div>
+
+      <div id="run-summary">
+        <h2 id="sum-title">SQUAD RETURNED</h2>
+        <div id="sum-unlock-banner"></div>
+        <div class="summary-grid mono">
+          <div class="summary-box">
+            <div class="lbl" id="sum-lbl-kills">NODES BROKEN</div>
+            <div class="val" id="sum-kills" style="color:var(--cyan);">0</div>
+          </div>
+          <div class="summary-box">
+            <div class="lbl" id="sum-lbl-bits">BITS EARNED</div>
+            <div class="val" id="sum-bits" style="color:#ff7390;">+0</div>
+          </div>
+          <div class="summary-box" id="sum-cores-box" style="display:none;">
+            <div class="lbl" id="sum-lbl-cores">CORES EARNED</div>
+            <div class="val" id="sum-cores" style="color:#db8fff;">+0</div>
+          </div>
+          <div class="summary-box" id="sum-quanta-box" style="display:none;">
+            <div class="lbl">QUANTA</div>
+            <div class="val" id="sum-quanta" style="color:#7ef9ff;">+0</div>
+          </div>
+          <div class="summary-box" id="sum-astra-box" style="display:none;">
+            <div class="lbl">ASTRA</div>
+            <div class="val" id="sum-astra" style="color:#ffe08a;">+0</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button class="cta-btn" id="btn-to-hub"></button>
+          <button class="sub-btn" id="btn-replay-now"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="squad-bar">
+      <div class="unit-chips" id="unit-chips"></div>
+      <div id="play-hint-txt"></div>
+    </div>
+  </main>
+
+  <!-- TOAST STACK -->
+  <div id="toast-stack"></div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="modal-settings" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 id="set-title">SETTINGS</h2>
+      <div class="settings-row">
+        <span id="set-lbl-crt">CRT</span>
+        <button class="icon-btn" id="set-btn-crt">ON</button>
+      </div>
+      <div class="settings-row">
+        <span id="set-lbl-shake">Shake</span>
+        <button class="icon-btn" id="set-btn-shake">ON</button>
+      </div>
+      <div class="settings-row">
+        <span id="set-lbl-lang">Language</span>
+        <button class="icon-btn" id="set-btn-lang">日本語</button>
+      </div>
+      <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
+        <span id="set-lbl-stats" style="color:var(--muted);font-size:11px;">STATS</span>
+        <span class="mono" id="set-stats-val" style="font-size:12px;color:var(--cyan);"></span>
+      </div>
+
+      <details style="margin-top:12px;font-size:11px;color:var(--muted);">
+        <summary style="cursor:pointer;">Developer QA / Test Tools</summary>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">
+          <button class="icon-btn" id="dev-add-bits">+200K BITS</button>
+          <button class="icon-btn" id="dev-add-cores">+100 CORES</button>
+          <button class="icon-btn" id="dev-add-quanta">+500 QUANTA</button>
+          <button class="icon-btn" id="dev-add-astra">+100 ASTRA</button>
+          <button class="icon-btn" id="dev-unlock-sectors" style="grid-column:span 2;">Unlock All 10 Sectors</button>
+        </div>
+      </details>
+
+      <div class="btn-row" style="justify-content:space-between;">
+        <button class="danger-btn" id="btn-wipe-save">Reset Save</button>
+        <button class="sub-btn" id="btn-close-settings" style="padding:8px 18px;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL CLEAR MODAL -->
+  <div id="modal-clear" class="modal-backdrop">
+    <div class="modal-card gold-border">
+      <h1 id="clr-title">ETERNAL OMEGA COMPLETE!</h1>
+      <p id="clr-sub"></p>
+      <div class="clear-stats mono">
+        <div><span id="clr-lbl-time">TIME</span><strong id="clr-time">0:00</strong></div>
+        <div><span id="clr-lbl-runs">RUNS</span><strong id="clr-runs">0</strong></div>
+        <div><span id="clr-lbl-kills">KILLS</span><strong id="clr-kills">0</strong></div>
+      </div>
+      <div class="btn-row">
+        <button class="cta-btn" id="btn-continue" style="padding:10px 24px;font-size:14px;">Keep Playing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 読み込み順厳守（file://直開きでもサーバー起動でも100%動作） -->
+  <script src="js/icons.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

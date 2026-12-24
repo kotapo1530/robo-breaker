@@ -1,0 +1,66 @@
+/* 統一デザインのオリジナルSVGアイコンライブラリ（絵文字ゼロ） */
+window.RB = window.RB || {};
+
+(function () {
+  const PATHS = {
+    hq: '<polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/><circle cx="12" cy="12" r="3"/>',
+    striker: '<rect x="5" y="6" width="14" height="12" rx="3"/><line x1="9" y1="10" x2="15" y2="10"/><path d="M19 9h3M19 15h3M5 12H2"/>',
+    sniper: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    missile: '<path d="M4 20l4-1 11-11a3 3 0 0 0-4-4L4 15l-1 5z"/><path d="M14 6l4 4M9 19l-4-4"/>',
+    berserk: '<path d="M14.5 3.5L20.5 9.5 9 21H3v-6L14.5 3.5z"/><path d="M12 6l6 6M4 4l5 5"/>',
+    sweeper: '<circle cx="12" cy="13" r="6"/><path d="M8 7a4 4 0 0 1 8 0"/><circle cx="10" cy="13" r="1"/><circle cx="14" cy="13" r="1"/>',
+    carrier: '<path d="M2 13l4-5h12l4 5-4 4H6l-4-4z"/><line x1="8" y1="12" x2="16" y2="12"/><path d="M6 8l2-4h8l2 4"/>',
+    gravity: '<circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 0 1 9 9"/><path d="M21 12a9 9 0 0 1-9 9"/><path d="M12 21a9 9 0 0 1-9-9"/><path d="M3 12a9 9 0 0 1 9-9" stroke-dasharray="3 3"/>',
+    nova: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/>',
+    titan: '<polygon points="12 2 20 6 22 14 16 22 8 22 2 14 4 6"/><polygon points="12 7 16 12 12 17 8 12"/>',
+    cannon: '<path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/>',
+    aura: '<circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 1 7 0M15.5 15.5a5 5 0 0 1-7 0M5.5 5.5a9.2 9.2 0 0 1 13 0M18.5 18.5a9.2 9.2 0 0 1-13 0"/>',
+    orbital: '<line x1="12" y1="2" x2="12" y2="14"/><circle cx="12" cy="17" r="4"/><path d="M5 20h14"/>',
+    bolt: '<polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/>',
+    hourglass: '<path d="M6 2h12M6 22h12M7 2v4l5 5 5-5V2M7 22v-4l5-5 5 5v4"/>',
+    prism: '<polygon points="12 3 21 19 3 19"/><line x1="12" y1="3" x2="12" y2="19"/>',
+    diamond: '<polygon points="12 2 21 12 12 22 3 12"/>',
+    magnet: '<path d="M6 4v8a6 6 0 0 0 12 0V4"/><line x1="6" y1="8" x2="9" y2="8"/><line x1="15" y1="8" x2="18" y2="8"/>',
+    star: '<polygon points="12 2 15 9 22 9.5 16.5 14 18.2 21 12 17.2 5.8 21 7.5 14 2 9.5 9 9"/>',
+    flame: '<path d="M12 2c3 4 6 7 6 12a6 6 0 0 1-12 0c0-3 1.5-5.5 3-7 0 2 1.5 3 2.5 3C11 7 12 4.5 12 2z"/>',
+    battery: '<rect x="3" y="7" width="16" height="10" rx="2"/><line x1="21" y1="10" x2="21" y2="14"/><line x1="7" y1="10" x2="7" y2="14"/><line x1="11" y1="10" x2="11" y2="14"/>',
+    wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.2 2.2-3-3 2.2-2.2z"/>',
+    speed: '<path d="M13 5l7 7-7 7M4 5l7 7-7 7"/>',
+    swarm: '<circle cx="7" cy="8" r="2.5"/><circle cx="16" cy="7" r="2.5"/><circle cx="12" cy="14" r="3"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>',
+    split: '<polygon points="8 3 16 3 21 8 21 16 16 21 8 21 3 16 3 8"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="12" y1="3" x2="12" y2="21"/>',
+    vortex: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.5"/>',
+    brain: '<path d="M9 4a3 3 0 0 0-3 3v1a3 3 0 0 0 0 6v1a3 3 0 0 0 3 3h1V4H9z"/><path d="M15 4a3 3 0 0 1 3 3v1a3 3 0 0 1 0 6v1a3 3 0 0 1-3 3h-1V4h1z"/>',
+    core: '<polygon points="12 2 20 12 12 22 4 12"/><circle cx="12" cy="12" r="3"/>',
+    reactor: '<circle cx="12" cy="12" r="2.5"/><path d="M12 2v5M12 17v5M3.3 7l4.3 2.5M16.4 14.5l4.3 2.5M20.7 7l-4.3 2.5M7.6 14.5L3.3 17"/>',
+    boss: '<polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/><polygon points="12 6 17 9 17 15 12 18 7 15 7 9"/>',
+    crown: '<path d="M3 18h18l-2-10-4 4-3-6-3 6-4-4-2 10z"/>',
+    infinity: '<path d="M8 16c-2.5 0-4.5-1.8-4.5-4s2-4 4.5-4c3 0 5 8 8 8 2.5 0 4.5-1.8 4.5-4s-2-4-4.5-4c-3 0-5 8-8 8z"/>',
+    quanta: '<circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(35 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-35 12 12)"/>',
+    sector: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    trophy: '<path d="M6 4h12v5a6 6 0 0 1-12 0V4z"/><path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3M12 15v5M8 20h8"/>',
+    play: '<polygon points="6 4 20 12 6 20 6 4"/>',
+    soundOn: '<polygon points="4 9 9 9 14 4 14 20 9 15 4 15"/><path d="M17.5 8.5a5 5 0 0 1 0 7M20 6a8.5 8.5 0 0 1 0 12"/>',
+    soundOff: '<polygon points="4 9 9 9 14 4 14 20 9 15 4 15"/><line x1="17" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="17" y2="15"/>',
+    music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    shield: '<path d="M12 2l8 3v6c0 5.2-3.4 9.6-8 11-4.6-1.4-8-5.8-8-11V5l8-3z"/>',
+    bomb: '<circle cx="11" cy="14" r="7"/><path d="M15 8l3-3M19 4l2 0M18 2v2"/>',
+    warp: '<path d="M4 18L19 4M13 4h6v6M4 10l5-5"/>',
+    explosion: '<polygon points="12 2 14.5 8.5 21 7 16.5 12 21 17 14.5 15.5 12 22 9.5 15.5 3 17 7.5 12 3 7 9.5 8.5"/>',
+    reboot: '<path d="M21 12a9 9 0 1 1-2.6-6.4"/><polyline points="21 3 21 9 15 9"/>',
+    center: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
+    bits: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
+    lang: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a11 11 0 0 1 0 18M12 3a11 11 0 0 0 0 18"/>',
+    shake: '<path d="M5 8l-2 4 2 4M19 8l2 4-2 4M9 6h6v12H9z"/>',
+    astra: '<polygon points="12 1.5 14.8 8.8 22.5 9.2 16.4 13.8 18.6 21.5 12 17 5.4 21.5 7.6 13.8 1.5 9.2 9.2 8.8"/><circle cx="12" cy="12" r="2.2"/>',
+    module: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="8" y="8" width="8" height="8" rx="1"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/>',
+    challenge: '<polygon points="12 2 22 20 2 20"/><line x1="12" y1="9" x2="12" y2="14"/><circle cx="12" cy="17" r="0.8"/>',
+    dread: '<polygon points="12 2 22 9 19 21 5 21 2 9"/><path d="M6 11h12M12 2v19"/>',
+    heal: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+  };
+
+  window.RB.icon = function (name, cls = "") {
+    const p = PATHS[name] || PATHS.diamond;
+    return `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  };
+})();
