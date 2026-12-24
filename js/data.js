@@ -456,16 +456,16 @@ window.RB = window.RB || {};
     // 上位3機体＋究極進化＋合体タイタン
     {
       id: "carrier_robo", parent: "sniper_pierce", gx: -1, gy: -4, max: 2, icon: "carrier", robo: true,
-      name: { ja: "掃射レーザー戦艦", en: "BEAM CARRIER" },
-      desc: { ja: "極太の薙ぎ払いビームを扇状に掃射し、大群を一瞬で焼き払う旗艦！", en: "Capital ship firing wide sweeping mega-beams through swarms." },
-      effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `レーザー戦艦: ${l}隻`, en: `Carriers: ${l}` },
+      name: { ja: "パルス弾幕戦艦", en: "PULSE CARRIER" },
+      desc: { ja: "敵群を切り裂く貫通プラズマ三日月波を扇状に斉射する精鋭空母！", en: "Capital ship unleashing fanning arcs of piercing crescent plasma cutters!" },
+      effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `パルス戦艦: ${l}隻`, en: `Carriers: ${l}` },
       currency: "bits", baseCost: 6500, costMult: 6.0,
     },
     {
       id: "carrier_twin", parent: "carrier_robo", gx: -1, gy: -5, max: 2, icon: "carrier", unique: true,
-      name: { ja: "双極クロス掃射", en: "CROSS SWEEP" },
-      desc: { ja: "レーザー戦艦が2本の極太ビームを交差掃射し、射程と幅が大幅拡大！", en: "Carriers sweep dual crossing mega-beams simultaneously!" },
-      effect: l => l === 0 ? { ja: "単発掃射", en: "Single Beam" } : { ja: `2本クロス掃射 / 威力×${(1 + l * 0.6).toFixed(1)}`, en: `Dual Cross / DMG x${(1 + l * 0.6).toFixed(1)}` },
+      name: { ja: "多重プラズマ斬撃", en: "MULTI CUTTER WAVE" },
+      desc: { ja: "パルス戦艦が放つ貫通プラズマ波の弾数と威力が大幅に増大！", en: "Adds extra piercing plasma cutters and boosts wave damage!" },
+      effect: l => l === 0 ? { ja: "5連波", en: "5 Cutters" } : { ja: `貫通波 +${l * 2}発 / 威力×${(1 + l * 0.65).toFixed(2)}`, en: `+${l * 2} Cutters / DMG x${(1 + l * 0.65).toFixed(2)}` },
       currency: "bits", baseCost: 28000, costMult: 6.0,
     },
     {
@@ -499,7 +499,7 @@ window.RB = window.RB || {};
     {
       id: "titan_mech", parent: "gravity_collapse", gx: 0, gy: -6, max: 1, icon: "titan", robo: true, unique: true,
       name: { ja: "合体機 OMEGA TITAN", en: "OMEGA TITAN MECH" },
-      desc: { ja: "全ロボ技術の結晶！極太レーザー・ホーミング弾幕を全搭載した巨大決戦機！", en: "Colossal flagship mech armed with mega-lasers and homing barrages!" },
+      desc: { ja: "全ロボ技術の結晶！貫通プラズマ弾幕とホーミング・マイクロミサイルを連射する巨大決戦機！", en: "Colossal flagship mech firing piercing plasma arcs and homing missile barrages!" },
       effect: l => l > 0 ? { ja: "決戦機 OMEGA TITAN 出撃中！", en: "OMEGA TITAN DEPLOYED!" } : { ja: "究極合体ロボ解禁", en: "Unlock Flagship Titan" },
       currency: "both", baseCost: { bits: 900000, cores: 120 }, costMult: 1,
     },
@@ -928,7 +928,7 @@ window.RB = window.RB || {};
     {
       id: "a_dreadnought", parent: "a_mk2", gx: 0, gy: -2, max: 2, icon: "dread", robo: true, unique: true,
       name: { ja: "決戦母艦 DREADNOUGHT", en: "SOLAR DREADNOUGHT" },
-      desc: { ja: "第2の超巨大合体母艦が常駐出撃！3方向極太レーザー＋太陽ノヴァ連射で画面を制圧！", en: "Deploys the colossal Solar Dreadnought: tri-beam sweeps + solar novas!" },
+      desc: { ja: "第2の超巨大合体母艦！回転する黄金エネルギーチャクラム＆六角太陽ノヴァで戦場を粉砕！", en: "Deploys the colossal Solar Dreadnought: spinning golden chakrams + hex solar novas!" },
       effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `SOLAR DREADNOUGHT: ${l}隻 常駐`, en: `${l} Solar Dreadnought(s)` },
       currency: "astra", baseCost: 12, costMult: 5.0,
     },
