@@ -370,7 +370,7 @@ window.RB = window.RB || {};
     if (count("missile") > 0) chips.push(`<span class="unit-chip" style="color:#ffbe3b;">${ic("missile")} ×${count("missile")}</span>`);
     if (count("carrier") > 0) chips.push(`<span class="unit-chip" style="color:#5ceeff;">${ic("carrier")} ×${count("carrier")}</span>`);
     if (count("gravity") > 0) chips.push(`<span class="unit-chip" style="color:#d470ff;">${ic("gravity")} ×${count("gravity")}</span>`);
-    if (count("nova") > 0) chips.push(`<span class="unit-chip" style="color:#ff944d;">${ic("nova")} ×${count("nova")}</span>`);
+    if (count("nova") > 0) chips.push(`<span class="unit-chip" style="color:#ffe45e;">${ic("bolt")} ×${count("nova")}</span>`);
     if (count("titan") > 0) chips.push(`<span class="unit-chip" style="color:#ffdf6b;border-color:#ffbe3b;">${ic("titan")} ×${count("titan")}</span>`);
     if (count("dreadnought") > 0) chips.push(`<span class="unit-chip" style="color:#fff0a8;border-color:#facc15;">${ic("dread")} DREAD ×${count("dreadnought")}</span>`);
     if (count("sweeper") > 0) chips.push(`<span class="unit-chip" style="color:#70c8ff;">${ic("sweeper")} ×${count("sweeper")}</span>`);
@@ -691,20 +691,26 @@ window.RB = window.RB || {};
       }
     }
 
-    // ノヴァ連鎖誘爆：0.15秒の目に見える連鎖ライン＆六角波が広がってから次へドミノ誘爆！
+    // 雷撃連鎖（帯電した敵が倒れると、近くの敵2〜5体へ稲妻がパチッと飛び移って次々連鎖感電！）
     if (node.novaChain > 0) {
-      const nRad = (96 + s.novaSuperLv * 18) * s.blastScale;
-      if (run.delayedBlasts.length < 24) {
+      const nRad = (145 + s.novaSuperLv * 26) * s.blastScale;
+      const maxJump = 3 + s.novaSuperLv;
+      const nextTargets = run.nodes
+        .filter(o => o !== node && o.hp > 0 && Math.hypot(o.x - node.x, o.y - node.y) <= nRad + o.r)
+        .sort((a, b) => Math.hypot(a.x - node.x, a.y - node.y) - Math.hypot(b.x - node.x, b.y - node.y))
+        .slice(0, maxJump);
+      if (nextTargets.length > 0 && run.delayedBlasts.length < 28) {
         run.delayedBlasts.push({
-          kind: "nova",
+          kind: "thunder",
           x: node.x, y: node.y,
           rad: nRad,
-          dmg: 1.8 * s.atkMult * s.blastDmgMult,
-          color: "#ff9f43",
-          timer: 0.15,
-          maxTimer: 0.15,
+          targets: nextTargets,
+          dmg: 2.4 * s.atkMult * s.blastDmgMult,
+          color: "#ffe45e",
+          timer: 0.10,
+          maxTimer: 0.10,
           passChain: node.novaChain - 1,
-          allowCrit: false,
+          seed: Math.random() * 100,
         });
       }
     }
@@ -1153,26 +1159,36 @@ window.RB = window.RB || {};
               }
             }
           } else if (r.role === "nova") {
+            // 雷撃サンダー機：敵群へ接近し、強烈な稲妻（雷撃）を直接浴びせて帯電→電撃連鎖！
             if (!mustRush) {
+              const ideal = 95;
               const moveSpd = 135 * flightMult;
-              r.vx += ((dx / dist) * moveSpd - r.vx) * Math.min(1, dt * 4.6);
-              r.vy += ((dy / dist) * moveSpd - r.vy) * Math.min(1, dt * 4.6);
+              const dir = dist > ideal + 20 ? 1 : dist < ideal - 24 ? -0.4 : 0;
+              r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 4.6);
+              r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 4.6);
             }
-            if (dist < 84 && r.cd <= 0) {
-              r.cd = 2.45 / s.spdMult;
-              r.recoil = 1.4;
+            if (dist < 145 && r.cd <= 0) {
+              r.cd = 2.25 / s.spdMult;
+              r.recoil = 1.25;
               RB.Audio.shot("nova");
-              const rad = (122 + s.novaSuperLv * 18) * s.blastScale;
-              addRing({ x: r.x, y: r.y, r: 14, maxR: rad * 0.9, color: "#ff944d", life: 0.95, sides: 6, lw: 2.0 });
-              if (RB.state.shake) run.shake = Math.min(3.2, Math.max(run.shake, 1.6));
-              for (const o of run.nodes) {
-                if (o.hp > 0 && Math.hypot(o.x - r.x, o.y - r.y) <= rad + o.r) {
+              const rad = (145 + s.novaSuperLv * 24) * s.blastScale;
+              const maxHits = 5 + s.novaSuperLv * 2;
+              const hitList = run.nodes
+                .filter(o => o.hp > 0 && Math.hypot(o.x - r.x, o.y - r.y) <= rad + o.r)
+                .sort((a, b) => Math.hypot(a.x - r.x, a.y - r.y) - Math.hypot(b.x - r.x, b.y - r.y))
+                .slice(0, maxHits);
+              if (hitList.length > 0) {
+                for (const o of hitList) {
                   o.novaChain = Math.max(o.novaChain, 1 + s.novaSuperLv);
-                  addBeam({ kind: "slash", x1: r.x, y1: r.y, x2: o.x, y2: o.y, color: "#ffb347", life: 0.65, width: 1.4 });
-                  damageNode(o, 4.2 * s.atkMult * dmgBuff * (1 + s.novaSuperLv * 0.45) * s.blastDmgMult, r.x, r.y, false, true);
+                  addBeam({
+                    kind: "thunder",
+                    x1: r.x, y1: r.y, x2: o.x, y2: o.y,
+                    color: "#ffe45e", life: 1.0, width: 2.3, seed: Math.random() * 100,
+                  });
+                  damageNode(o, 4.4 * s.atkMult * dmgBuff * (1 + s.novaSuperLv * 0.45) * s.blastDmgMult, r.x, r.y, false, true);
                 }
+                r.target = null;
               }
-              r.target = null;
             }
           } else if (r.role === "titan") {
             // 究極決戦機 OMEGA TITAN：太い棒レーザーを廃止→鋭い貫通プラズマ波＋追尾マイクロミサイル斉射！
@@ -1489,30 +1505,48 @@ window.RB = window.RB || {};
       if (sw.life <= 0) run.sweeps.splice(i, 1);
     }
 
-    // 時間差爆破（爆弾コア誘爆・ノヴァ連鎖誘爆・レール余波：目に見える衝撃波が広がり切った瞬間に着弾！）
+    // 時間差爆破（爆弾コア誘爆・雷撃連鎖ホップ・レール余波：目に見える波／稲妻が届いた瞬間に着弾！）
     for (let i = run.delayedBlasts.length - 1; i >= 0; i--) {
       const db = run.delayedBlasts[i];
       db.timer -= scaledDt;
       if (db.timer <= 0) {
+        if (db.kind === "thunder") {
+          const hitTargets = (db.targets || []).filter(n => n && n.hp > 0);
+          if (hitTargets.length > 0) {
+            RB.Audio.shot("striker");
+            for (const n of hitTargets) {
+              if (db.passChain && db.passChain > 0) {
+                n.novaChain = Math.max(n.novaChain, db.passChain);
+              }
+              addBeam({
+                kind: "thunder",
+                x1: db.x, y1: db.y, x2: n.x, y2: n.y,
+                color: "#7df9ff", life: 1.0, width: 2.1, seed: Math.random() * 100,
+              });
+              for (let sp = 0; sp < 3; sp++) {
+                const a = Math.random() * Math.PI * 2;
+                addParticle({ kind: "spark", x: n.x, y: n.y, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140, size: 2.4, color: "#ffe45e", life: 0.42 });
+              }
+              damageNode(n, db.dmg, db.x, db.y, false, true);
+            }
+          }
+          run.delayedBlasts.splice(i, 1);
+          continue;
+        }
         addRing({ x: db.x, y: db.y, r: db.rad * 0.5, maxR: db.rad * 0.98, color: db.color, life: 0.85, sides: 6, lw: db.kind === "bomb" ? 2.4 : 1.9 });
         if (db.kind === "bomb") {
           RB.Audio.boom(false);
           if (RB.state.shake) run.shake = Math.min(3.2, Math.max(run.shake, 2.0));
-        } else if (db.kind === "nova") {
-          RB.Audio.shot("nova");
         }
         let rays = 0;
         for (const n of run.nodes) {
           if (n.hp > 0 && Math.hypot(n.x - db.x, n.y - db.y) <= db.rad + n.r) {
-            if (db.passChain && db.passChain > 0) {
-              n.novaChain = Math.max(n.novaChain, db.passChain);
-            }
-            if ((db.kind === "bomb" || db.kind === "nova") && rays++ < 8) {
+            if (db.kind === "bomb" && rays++ < 8) {
               addBeam({
                 kind: "slash",
                 x1: db.x, y1: db.y, x2: n.x, y2: n.y,
-                color: db.kind === "bomb" ? "#ff9248" : "#ffd166",
-                life: 0.72, width: db.kind === "bomb" ? 1.8 : 1.5,
+                color: "#ff9248",
+                life: 0.72, width: 1.8,
               });
             }
             damageNode(n, db.dmg, db.x, db.y, false, Boolean(db.allowCrit));
@@ -1730,7 +1764,7 @@ window.RB = window.RB || {};
     }
 
     for (let i = run.beams.length - 1; i >= 0; i--) {
-      run.beams[i].life -= scaledDt * 11;
+      run.beams[i].life -= scaledDt * (run.beams[i].kind === "thunder" ? 6.2 : 11);
       if (run.beams[i].life <= 0) run.beams.splice(i, 1);
     }
     for (let i = run.particles.length - 1; i >= 0; i--) {
@@ -1960,9 +1994,14 @@ window.RB = window.RB || {};
       c2d.strokeStyle = "#f2b8ff"; c2d.lineWidth = 1.6;
       c2d.beginPath(); c2d.arc(0, 0, 8.5, 0, Math.PI * 1.4); c2d.stroke();
     } else if (r.role === "nova") {
-      c2d.fillStyle = "#3d180a"; c2d.strokeStyle = "#ff944d"; c2d.lineWidth = 2.4;
-      drawPoly(0, 0, 14, 8, r.bob * 0.4); c2d.fill(); c2d.stroke();
-      c2d.fillStyle = "#ffea80"; c2d.beginPath(); c2d.arc(0, 0, 6, 0, Math.PI * 2); c2d.fill();
+      // 雷撃サンダー機：双発テスラ放電プロングを備えた電撃メカ！
+      c2d.fillStyle = "#0e2238"; c2d.strokeStyle = "#ffe45e"; c2d.lineWidth = 2.3;
+      c2d.beginPath();
+      c2d.moveTo(12, -7); c2d.lineTo(-10, -11); c2d.lineTo(-13, 0); c2d.lineTo(-10, 11); c2d.lineTo(12, 7);
+      c2d.closePath(); c2d.fill(); c2d.stroke();
+      c2d.strokeStyle = "#7df9ff"; c2d.lineWidth = 2.2;
+      c2d.beginPath(); c2d.moveTo(10, -7); c2d.lineTo(19, -5); c2d.moveTo(10, 7); c2d.lineTo(19, 5); c2d.stroke();
+      c2d.fillStyle = "#ffffff"; c2d.beginPath(); c2d.arc(0, 0, 4.5, 0, Math.PI * 2); c2d.fill();
     } else if (r.role === "titan") {
       c2d.fillStyle = "#162436"; c2d.strokeStyle = "#7df9ff"; c2d.lineWidth = 2.8;
       drawPoly(0, 0, 22, 8, Math.PI / 8); c2d.fill(); c2d.stroke();
@@ -2065,46 +2104,89 @@ window.RB = window.RB || {};
       c2d.restore();
     }
 
-    // 爆弾コア＆ノヴァ連鎖の可視化衝撃波（広がる爆風範囲＋連鎖ラインを見せて「何で消えたか」を一目瞭然に！）
+    // 鋭いジグザグ稲妻（枝分かれ付き・白芯＋電撃発光）描画ヘルパー
+    function drawThunderBolt(x1, y1, x2, y2, color, width, seed, alpha) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      const segs = 5;
+      const pts = [{ x: x1, y: y1 }];
+      const amp = Math.min(18, Math.max(7, len * 0.12));
+      for (let s = 1; s < segs; s++) {
+        const t = s / segs;
+        const j = Math.sin(seed * 13.7 + s * 4.9 + run.clock * 48) * amp;
+        pts.push({ x: x1 + dx * t + nx * j, y: y1 + dy * t + ny * j });
+      }
+      pts.push({ x: x2, y: y2 });
+
+      c2d.save();
+      c2d.lineCap = "round";
+      c2d.lineJoin = "round";
+      // 外側の雷発光
+      c2d.globalAlpha = Math.max(0, alpha * 0.85);
+      c2d.strokeStyle = color;
+      c2d.lineWidth = width * 2.5;
+      c2d.beginPath();
+      c2d.moveTo(pts[0].x, pts[0].y);
+      for (let s = 1; s < pts.length; s++) c2d.lineTo(pts[s].x, pts[s].y);
+      c2d.stroke();
+
+      // 中央から伸びる小さな枝稲妻
+      const mid = pts[2];
+      const forkA = Math.atan2(dy, dx) + (Math.sin(seed * 7.1) > 0 ? 0.65 : -0.65);
+      const fLen = Math.min(24, len * 0.28);
+      c2d.lineWidth = width * 1.1;
+      c2d.beginPath();
+      c2d.moveTo(mid.x, mid.y);
+      c2d.lineTo(mid.x + Math.cos(forkA) * fLen, mid.y + Math.sin(forkA) * fLen);
+      c2d.stroke();
+
+      // 中心の鋭い純白コア
+      c2d.globalAlpha = Math.max(0, alpha);
+      c2d.strokeStyle = "#ffffff";
+      c2d.lineWidth = Math.max(0.9, width * 0.85);
+      c2d.beginPath();
+      c2d.moveTo(pts[0].x, pts[0].y);
+      for (let s = 1; s < pts.length; s++) c2d.lineTo(pts[s].x, pts[s].y);
+      c2d.stroke();
+      c2d.restore();
+    }
+
+    // 爆弾コア＆雷撃連鎖の可視化（爆弾は広がる爆風円、雷撃は敵から敵へパチッと走る稲妻！）
     for (const db of run.delayedBlasts) {
       const maxT = db.maxTimer || 0.16;
       const prog = Math.max(0.08, Math.min(1, 1 - db.timer / maxT));
+      if (db.kind === "thunder") {
+        const tgts = db.targets || [];
+        for (let ti = 0; ti < tgts.length; ti++) {
+          const n = tgts[ti];
+          if (!n || n.hp <= 0) continue;
+          const tx = db.x + (n.x - db.x) * prog;
+          const ty = db.y + (n.y - db.y) * prog;
+          drawThunderBolt(db.x, db.y, tx, ty, "#ffe45e", 2.0, (db.seed || 1) + ti * 3.1, 0.95);
+        }
+        continue;
+      }
       const curR = db.rad * prog;
       c2d.save();
-      if (db.kind === "bomb" || db.kind === "nova") {
-        // 爆風範囲の薄い発光フィル＋クッキリ外枠リング
-        c2d.fillStyle = db.kind === "bomb" ? "rgba(255, 107, 43, 0.09)" : "rgba(255, 179, 71, 0.08)";
-        if (db.kind === "nova") drawPoly(db.x, db.y, curR, 6, run.clock * 2);
-        else { c2d.beginPath(); c2d.arc(db.x, db.y, curR, 0, Math.PI * 2); }
+      if (db.kind === "bomb") {
+        c2d.fillStyle = "rgba(255, 107, 43, 0.09)";
+        c2d.beginPath(); c2d.arc(db.x, db.y, curR, 0, Math.PI * 2);
         c2d.fill();
 
         c2d.strokeStyle = db.color;
-        c2d.lineWidth = db.kind === "bomb" ? 2.6 : 2.1;
+        c2d.lineWidth = 2.6;
         c2d.globalAlpha = 0.92;
         c2d.stroke();
 
-        // 爆心地のフラッシュ核＋放射ショック線（ここから爆発した！が一瞬でわかる）
         c2d.strokeStyle = "#fff3d1";
         c2d.lineWidth = 1.4;
-        const spokeCount = db.kind === "bomb" ? 8 : 6;
-        for (let sp = 0; sp < spokeCount; sp++) {
-          const sa = (Math.PI * 2 * sp) / spokeCount + prog * 0.4;
+        for (let sp = 0; sp < 8; sp++) {
+          const sa = (Math.PI * 2 * sp) / 8 + prog * 0.4;
           c2d.beginPath();
           c2d.moveTo(db.x + Math.cos(sa) * curR * 0.35, db.y + Math.sin(sa) * curR * 0.35);
           c2d.lineTo(db.x + Math.cos(sa) * curR * 0.96, db.y + Math.sin(sa) * curR * 0.96);
           c2d.stroke();
-        }
-        // ノヴァ連鎖中は「次に巻き込む敵」へ細い予兆リンク線を描画！
-        if (db.kind === "nova") {
-          c2d.strokeStyle = "rgba(255, 214, 102, 0.55)";
-          c2d.lineWidth = 1.2;
-          let shown = 0;
-          for (const n of run.nodes) {
-            if (n.hp > 0 && Math.hypot(n.x - db.x, n.y - db.y) <= db.rad + n.r) {
-              c2d.beginPath(); c2d.moveTo(db.x, db.y); c2d.lineTo(n.x, n.y); c2d.stroke();
-              if (++shown >= 6) break;
-            }
-          }
         }
       }
       c2d.restore();
@@ -2181,6 +2263,10 @@ window.RB = window.RB || {};
       c2d.globalAlpha = al;
       c2d.strokeStyle = b.color;
       c2d.lineWidth = Math.max(0.9, b.width * al);
+      if (b.kind === "thunder") {
+        drawThunderBolt(b.x1, b.y1, b.x2, b.y2, b.color, b.width, b.seed || b.x1, al);
+        continue;
+      }
       if (b.kind === "arc") {
         // 3分割の鋭いジグザグ稲妻アーク
         const dx = b.x2 - b.x1, dy = b.y2 - b.y1;
@@ -2258,15 +2344,22 @@ window.RB = window.RB || {};
         }
       }
 
-      // ノヴァ誘爆マーク（連鎖チャージが付いた敵には回転する橙金の菱形ターゲット枠を表示＝倒すと連鎖爆発する目印！）
+      // 帯電マーク（雷撃チャージが付いた敵の周囲でパチパチ弾ける黄色＆シアンの小稲妻スパーク！）
       if (n.novaChain > 0) {
         c2d.save();
-        c2d.strokeStyle = "#ffb84d";
-        c2d.lineWidth = 1.8;
-        c2d.setLineDash([4, 3]);
-        drawPoly(n.x, n.y, rad + 7, 4, run.clock * 3.5);
-        c2d.stroke();
-        c2d.setLineDash([]);
+        c2d.strokeStyle = "#ffe45e";
+        c2d.lineWidth = 1.6;
+        for (let z = 0; z < 3; z++) {
+          const za = run.clock * 7 + (Math.PI * 2 * z) / 3 + n.x * 0.1;
+          const r1 = rad + 3;
+          const r2 = rad + 9;
+          const midA = za + 0.25;
+          c2d.beginPath();
+          c2d.moveTo(n.x + Math.cos(za) * r1, n.y + Math.sin(za) * r1);
+          c2d.lineTo(n.x + Math.cos(midA) * (r1 + 3.5), n.y + Math.sin(midA) * (r1 + 3.5));
+          c2d.lineTo(n.x + Math.cos(za - 0.12) * r2, n.y + Math.sin(za - 0.12) * r2);
+          c2d.stroke();
+        }
         c2d.restore();
       }
 
