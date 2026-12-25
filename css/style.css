@@ -252,13 +252,9 @@ button.icon-btn.gold { border-color: var(--gold); color: var(--gold); background
   box-shadow: 0 0 16px rgba(255, 190, 59, 0.24);
 }
 .nav-tab.pulse-astra {
-  border-color: rgba(255, 190, 59, 0.65);
+  border-color: rgba(255, 190, 59, 0.72);
   color: #ffe08a;
-  animation: tabPulseGold 1.6s infinite;
-}
-@keyframes tabPulseGold {
-  0%, 100% { box-shadow: 0 0 4px rgba(255, 190, 59, 0.25); }
-  50% { box-shadow: 0 0 18px rgba(255, 190, 59, 0.75); }
+  box-shadow: 0 0 10px rgba(255, 190, 59, 0.28);
 }
 .nav-tab .badge {
   font-size: 10px;
@@ -268,13 +264,9 @@ button.icon-btn.gold { border-color: var(--gold); color: var(--gold); background
   color: var(--text);
 }
 .nav-tab.pulse-tab {
-  border-color: rgba(76, 245, 255, 0.6);
+  border-color: rgba(76, 245, 255, 0.65);
   color: #88f7ff;
-  animation: tabPulse 1.6s infinite;
-}
-@keyframes tabPulse {
-  0%, 100% { box-shadow: 0 0 4px rgba(76, 245, 255, 0.25); }
-  50% { box-shadow: 0 0 18px rgba(76, 245, 255, 0.7); }
+  box-shadow: 0 0 10px rgba(76, 245, 255, 0.25);
 }
 
 .hub-sector-chip {
@@ -1023,8 +1015,7 @@ button.icon-btn.gold { border-color: var(--gold); color: var(--gold); background
   transition: border-color 0.25s, box-shadow 0.25s;
 }
 #arena-frame.fever {
-  border-color: var(--gold);
-  box-shadow: 0 0 46px rgba(255, 190, 59, 0.5), inset 0 0 42px rgba(255, 94, 196, 0.25);
+  border-color: #2de39e;
 }
 
 #game-canvas {
