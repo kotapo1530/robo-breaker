@@ -393,7 +393,6 @@ window.RB = window.RB || {};
       else if (s.healerChance > 0 && r < (acc += s.healerChance)) type = "healer";
       else if (s.phantomChance > 0 && r < (acc += s.phantomChance)) type = "phantom";
       else if (s.runnerChance > 0 && r < (acc += s.runnerChance)) type = "runner";
-      else if (s.bombChance > 0 && r < (acc += s.bombChance)) type = "bomb";
       else if (s.shieldChance > 0 && r < (acc += s.shieldChance)) type = "shield";
       else if (s.coreNodeChance > 0 && r < (acc += s.coreNodeChance)) type = "core";
       else if (r < (acc += s.goldChance)) type = "gold";
@@ -483,8 +482,7 @@ window.RB = window.RB || {};
       const a = Math.random() * Math.PI * 2;
       const d = Math.random() * 75;
       let t = Math.random() < 0.65 ? "mini" : "normal";
-      if (i === 0 && s.bombChance > 0 && Math.random() < 0.45) t = "bomb";
-      else if (i === 1 && s.splitChance > 0 && Math.random() < 0.5) t = "split";
+      if (i === 1 && s.splitChance > 0 && Math.random() < 0.5) t = "split";
       spawnEnemyNode(t, {
         x: Math.max(30, Math.min(run.w - 30, cx + Math.cos(a) * d)),
         y: Math.max(30, Math.min(run.h - 30, cy + Math.sin(a) * d)),
@@ -660,18 +658,7 @@ window.RB = window.RB || {};
       }
     }
 
-    // 爆弾コア敵：周囲165pxの敵を巻き込むシャープな六角衝撃波爆破！
-    if (node.type === "bomb") {
-      const bRad = 165 * s.blastScale;
-      addRing({ x: node.x, y: node.y, r: 14, maxR: bRad * 0.88, color: "#ff6b2b", life: 0.95, sides: 6, lw: 2.0 });
-      if (RB.state.shake) run.shake = Math.min(3.5, Math.max(run.shake, 2.4));
-      for (const o of run.nodes) {
-        if (o !== node && o.hp > 0 && Math.hypot(o.x - node.x, o.y - node.y) <= bRad + o.r) {
-          damageNode(o, 12 * s.sector.hpMult * s.bombPowerMult * s.blastDmgMult, node.x, node.y, false, true);
-        }
-      }
-    }
-
+    // 爆弾コア敵の周囲誘爆・連鎖ノヴァ誘爆は廃止（ロボットが直接当てた分だけ気持ちよく割れる！）
     // 連鎖引き寄せ爆縮
     if (s.clusterPullLv > 0) {
       const pr = 85 + s.clusterPullLv * 35;
@@ -682,18 +669,6 @@ window.RB = window.RB || {};
         if (d < pr) {
           o.vx += (dx / d) * 145;
           o.vy += (dy / d) * 145;
-        }
-      }
-    }
-
-    // 連鎖ノヴァ誘爆
-    if (node.novaChain > 0) {
-      const nRad = (88 + s.novaSuperLv * 18) * s.blastScale;
-      addRing({ x: node.x, y: node.y, r: 10, maxR: nRad * 0.85, color: "#ff944d", life: 0.85, sides: 6, lw: 1.7 });
-      for (const o of run.nodes) {
-        if (o !== node && o.hp > 0 && Math.hypot(o.x - node.x, o.y - node.y) <= nRad + o.r) {
-          o.novaChain = Math.max(o.novaChain, node.novaChain - 1);
-          damageNode(o, 1.5 * s.atkMult * s.blastDmgMult, node.x, node.y, false, false);
         }
       }
     }
@@ -1120,24 +1095,28 @@ window.RB = window.RB || {};
               }
             }
           } else if (r.role === "gravity") {
+            // 重装ガトリング機：青いブラックホール玉を廃止→連装ヘビーキャノンで敵を直接撃ち抜く！
             if (!mustRush) {
-              const ideal = 175;
+              const ideal = 165;
               const moveSpd = 86 * flightMult;
               const dir = dist > ideal + 25 ? 1 : dist < ideal - 35 ? -0.55 : 0;
               r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 3.8);
               r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 3.8);
             }
             if (dist < 420 && r.cd <= 0) {
-              r.cd = 4.1 / s.spdMult;
-              r.recoil = 1.2;
-              RB.Audio.shot("gravity");
-              addBeam({ kind: "arc", x1: r.x, y1: r.y, x2: t.x, y2: t.y, color: "#c49bff", life: 0.85, width: 1.6 });
-              if (run.wells.length < 5) {
-                run.wells.push({
-                  x: t.x, y: t.y, r: 190 * s.blastScale * s.gravityRadMult,
-                  dmg: 1.55 * s.atkMult * dmgBuff,
-                  tick: 0, life: 3.1 * s.gravityDurMult, maxLife: 3.1 * s.gravityDurMult,
-                  collapseLv: s.gravityCollapseLv,
+              r.cd = 1.6 / s.spdMult;
+              r.recoil = 1.25;
+              RB.Audio.shot("striker");
+              const shots = 3 + s.gravityCollapseLv * 2 + (s.gravityDurMult > 1.2 ? 2 : 0);
+              const gDmg = 2.8 * s.atkMult * dmgBuff * (1 + s.gravityCollapseLv * 0.5) * (s.gravityDurMult > 1.2 ? 1.5 : 1);
+              for (let k = 0; k < shots; k++) {
+                const spread = (k - (shots - 1) / 2) * 0.09;
+                const a = aimAngle + spread;
+                addProj({
+                  kind: "bolt",
+                  x: r.x + Math.cos(a) * 14, y: r.y + Math.sin(a) * 14,
+                  vx: Math.cos(a) * 520, vy: Math.sin(a) * 520,
+                  dmg: gDmg, color: "#d470ff", r: 3.4, life: 0.85,
                 });
               }
             }
@@ -1156,8 +1135,7 @@ window.RB = window.RB || {};
               if (RB.state.shake) run.shake = Math.min(3.2, Math.max(run.shake, 1.6));
               for (const o of run.nodes) {
                 if (o.hp > 0 && Math.hypot(o.x - r.x, o.y - r.y) <= rad + o.r) {
-                  o.novaChain = Math.max(o.novaChain, 1 + s.novaSuperLv);
-                  damageNode(o, 3.8 * s.atkMult * dmgBuff * s.blastDmgMult, r.x, r.y, false, true);
+                  damageNode(o, 4.2 * s.atkMult * dmgBuff * (1 + s.novaSuperLv * 0.45) * s.blastDmgMult, r.x, r.y, false, true);
                 }
               }
               r.target = null;
@@ -1236,7 +1214,6 @@ window.RB = window.RB || {};
               addRing({ x: t.x, y: t.y, r: 16, maxR: nRad * 0.9, color: "#ffe08a", life: 0.95, sides: 6, lw: 2.2 });
               for (const o of run.nodes) {
                 if (o.hp > 0 && Math.hypot(o.x - t.x, o.y - t.y) <= nRad + o.r) {
-                  o.novaChain = Math.max(o.novaChain, 3);
                   damageNode(o, 7.5 * s.atkMult * dmgBuff * dMult * s.blastDmgMult, t.x, t.y, false, true);
                 }
               }
@@ -1922,11 +1899,10 @@ window.RB = window.RB || {};
       c2d.fillStyle = "#b8f8ff"; c2d.fillRect(10, -7, 10, 4); c2d.fillRect(10, 3, 10, 4);
       c2d.fillStyle = "#00f0ff"; c2d.beginPath(); c2d.arc(0, 0, 5.5, 0, Math.PI * 2); c2d.fill();
     } else if (r.role === "gravity") {
-      c2d.fillStyle = "#1d0c2e"; c2d.strokeStyle = "#d470ff"; c2d.lineWidth = 2.4;
-      c2d.beginPath(); c2d.arc(0, 0, 13, 0, Math.PI * 2); c2d.fill(); c2d.stroke();
-      c2d.fillStyle = "#000000"; c2d.beginPath(); c2d.arc(0, 0, 6.5, 0, Math.PI * 2); c2d.fill();
-      c2d.strokeStyle = "#f2b8ff"; c2d.lineWidth = 1.6;
-      c2d.beginPath(); c2d.arc(0, 0, 8.5, 0, Math.PI * 1.4); c2d.stroke();
+      c2d.fillStyle = "#231238"; c2d.strokeStyle = "#d470ff"; c2d.lineWidth = 2.3;
+      c2d.beginPath(); c2d.roundRect(-12, -11, 22, 22, 4); c2d.fill(); c2d.stroke();
+      c2d.fillStyle = "#e9b8ff"; c2d.fillRect(9, -8, 10, 4); c2d.fillRect(9, 4, 10, 4);
+      c2d.fillStyle = "#d470ff"; c2d.fillRect(-3, -5, 6, 10);
     } else if (r.role === "nova") {
       c2d.fillStyle = "#3d180a"; c2d.strokeStyle = "#ff944d"; c2d.lineWidth = 2.4;
       drawPoly(0, 0, 14, 8, r.bob * 0.4); c2d.fill(); c2d.stroke();
