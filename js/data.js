@@ -1147,6 +1147,7 @@ window.RB = window.RB || {};
       crt: true,
       shake: true,
       speed: 1,
+      autoRedeploy: true,
     };
   }
 

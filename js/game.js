@@ -59,6 +59,45 @@ window.RB = window.RB || {};
   let canvas = null;
   let c2d = null;
   let arenaFrame = null;
+  let autoTimer = null;
+  let autoDeadline = 0;
+
+  function cancelAutoRedeploy() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+    autoDeadline = 0;
+    const btn = document.getElementById("btn-replay-now");
+    if (btn && window.RB && window.RB.t) {
+      btn.innerHTML = `${window.RB.icon("play")} ${window.RB.t("replayNow")}`;
+    }
+  }
+
+  function scheduleAutoRedeploy(delayMs = 3000) {
+    cancelAutoRedeploy();
+    const RB = window.RB;
+    if (!RB.state || !RB.state.autoRedeploy || !run.ended) return;
+    autoDeadline = Date.now() + delayMs;
+    const tick = () => {
+      if (!run.ended || !RB.state.autoRedeploy) {
+        cancelAutoRedeploy();
+        return;
+      }
+      const leftMs = autoDeadline - Date.now();
+      const btn = document.getElementById("btn-replay-now");
+      if (leftMs <= 0) {
+        cancelAutoRedeploy();
+        startRun(run.activeChallenge || null);
+        return;
+      }
+      if (btn) {
+        btn.innerHTML = `${RB.icon("reboot")} ${RB.t("autoCountdown", { s: (leftMs / 1000).toFixed(1) })}`;
+      }
+    };
+    tick();
+    autoTimer = setInterval(tick, 100);
+  }
 
   function initArenaDom() {
     canvas = document.getElementById("game-canvas");
@@ -218,6 +257,7 @@ window.RB = window.RB || {};
   }
 
   function startRun(challengeObj = null) {
+    cancelAutoRedeploy();
     const RB = window.RB;
     const chal = (challengeObj && challengeObj.id && challengeObj.mods) ? challengeObj : null;
     RB.switchScreen("play");
@@ -1222,7 +1262,7 @@ window.RB = window.RB || {};
     if (run.timeLeft <= 0) {
       run.timeLeft = 0;
       updatePlayHud();
-      finishRun();
+      finishRun(false);
       return;
     }
 
@@ -1642,8 +1682,9 @@ window.RB = window.RB || {};
     updatePlayHud();
   }
 
-  function finishRun() {
+  function finishRun(isManual = false) {
     if (run.ended) return;
+    cancelAutoRedeploy();
     const RB = window.RB;
     run.active = false;
     run.ended = true;
@@ -1731,6 +1772,11 @@ window.RB = window.RB || {};
     }
 
     document.getElementById("run-summary").classList.add("show");
+
+    // 時間切れ自然終了＆自動再出撃ONなら3秒後に放置のまま自動再出撃（チャレンジ初クリア時は停止）
+    if (!isManual && RB.state.autoRedeploy && !run.challengeClearedNow) {
+      scheduleAutoRedeploy(3000);
+    }
   }
 
   function drawPoly(x, y, r, sides, rot) {
@@ -2245,6 +2291,8 @@ window.RB = window.RB || {};
     resizeCanvas,
     startRun,
     finishRun,
+    cancelAutoRedeploy,
+    scheduleAutoRedeploy,
     updateRun,
     renderRun,
   };

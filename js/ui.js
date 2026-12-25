@@ -713,6 +713,7 @@ window.RB = window.RB || {};
     clearTouchSelection();
     hovered = null;
     if (name === "hub") {
+      if (window.RB.Game && window.RB.Game.cancelAutoRedeploy) window.RB.Game.cancelAutoRedeploy();
       window.RB.Audio.setMode(false, false);
       switchTab(currentTab);
     }
@@ -773,6 +774,12 @@ window.RB = window.RB || {};
 
     document.getElementById("btn-lang").innerHTML = `${RB.icon("lang")} ${st.lang.toUpperCase()}`;
     document.getElementById("btn-settings").innerHTML = `${RB.icon("gear")} ${RB.t("settings")}`;
+
+    const autoBtn = document.getElementById("btn-auto-run");
+    if (autoBtn) {
+      autoBtn.innerHTML = `${RB.icon("reboot")} ${RB.t(st.autoRedeploy ? "autoOn" : "autoOff")}`;
+      autoBtn.classList.toggle("on", Boolean(st.autoRedeploy));
+    }
 
     const spdBtn = document.getElementById("btn-speed");
     if (st.speed > s.maxSpeed) st.speed = s.maxSpeed;
@@ -933,7 +940,16 @@ window.RB = window.RB || {};
     document.getElementById("btn-start-run").addEventListener("click", () => RB.Game.startRun(null));
     document.getElementById("btn-replay-now").addEventListener("click", () => RB.Game.startRun(RB.Game.run.activeChallenge || null));
     document.getElementById("btn-to-hub").addEventListener("click", () => switchScreen("hub"));
-    document.getElementById("btn-end-run").addEventListener("click", () => RB.Game.finishRun());
+    document.getElementById("btn-end-run").addEventListener("click", () => RB.Game.finishRun(true));
+    document.getElementById("btn-auto-run").addEventListener("click", () => {
+      RB.state.autoRedeploy = !RB.state.autoRedeploy;
+      RB.saveState();
+      updateTopBar();
+      if (currentScreen === "play" && RB.Game.run.ended) {
+        if (RB.state.autoRedeploy) RB.Game.scheduleAutoRedeploy(3000);
+        else RB.Game.cancelAutoRedeploy();
+      }
+    });
     document.getElementById("btn-do-reboot").addEventListener("click", executeQuantumReboot);
     document.getElementById("btn-do-ascend").addEventListener("click", executeStellarAscension);
 
