@@ -355,7 +355,7 @@ window.RB = window.RB || {};
       btn.textContent = RB.t("rebootReady", { n: RB.fmt(pending) });
     } else {
       btn.disabled = true;
-      const need = Math.max(1, 250000 - RB.state.cycleBits);
+      const need = Math.max(1, 350000 - RB.state.cycleBits);
       btn.textContent = RB.t("rebootNeed", { n: RB.fmt(need) });
     }
   }

@@ -31,6 +31,8 @@ window.RB = window.RB || {};
     shake: 0,
     hitstop: 0,
     clock: 0,
+    runElapsed: 0,
+    wave: 1,
     mouse: { x: 450, y: 270, inside: false, down: false },
     cmdFireTimer: 0,
     cmdOrbitalTimer: 0.4,
@@ -288,6 +290,8 @@ window.RB = window.RB || {};
     run.unlockedNewSector = null;
     run.shake = 0;
     run.hitstop = 0;
+    run.runElapsed = 0;
+    run.wave = 1;
     run.cmdFireTimer = 0;
     run.cmdOrbitalTimer = 0.4;
     run.mouse.x = run.w / 2;
@@ -384,6 +388,7 @@ window.RB = window.RB || {};
       const r = Math.random();
       let acc = 0;
       if (s.feverChance > 0 && r < (acc += s.feverChance)) type = "fever";
+      else if (s.monolithChance > 0 && r < (acc += s.monolithChance)) type = "monolith";
       else if (s.juggernautChance > 0 && r < (acc += s.juggernautChance)) type = "juggernaut";
       else if (s.healerChance > 0 && r < (acc += s.healerChance)) type = "healer";
       else if (s.phantomChance > 0 && r < (acc += s.phantomChance)) type = "phantom";
@@ -410,47 +415,51 @@ window.RB = window.RB || {};
       y = Math.max(pad, Math.min(run.h - pad, run.h / 2 + Math.sin(a) * 150));
     }
 
-    const hpScale = s.hpMultTotal;
+    const waveHpMult = 1 + (run.wave - 1) * 0.45;
+    const waveLootMult = 1 + (run.wave - 1) * 0.28;
+    const hpScale = s.hpMultTotal * waveHpMult;
     const shScale = hpScale * s.shieldMultTotal;
     const isMegaBoss = type === "boss" && s.sector.gimmicks.megaTitan;
     const defs = {
-      mini:       { r: 10, hp: 2.2,  sh: 0,  color: "#ff5c7a", bits: 2,   cores: 0, sides: 0 },
-      normal:     { r: 15, hp: 3.6,  sh: 0,  color: "#ff3b63", bits: 3,   cores: 0, sides: 0 },
-      split:      { r: 21, hp: 9.5,  sh: 0,  color: "#22e698", bits: 7,   cores: 0, sides: 8 },
-      gold:       { r: 19, hp: 13.0, sh: 0,  color: "#ffbe3b", bits: 15,  cores: 0, sides: 4 },
-      runner:     { r: 16, hp: 11.0, sh: 0,  color: "#ffe055", bits: 36,  cores: 0, sides: 3 },
-      shield:     { r: 21, hp: 13.0, sh: 18, color: "#38b6ff", bits: 22,  cores: 0, sides: 6 },
-      bomb:       { r: 18, hp: 7.5,  sh: 0,  color: "#ff6b2b", bits: 11,  cores: 0, sides: 0 },
-      healer:     { r: 19, hp: 12.0, sh: 0,  color: "#38f294", bits: 24,  cores: 0, sides: 4 },
-      phantom:    { r: 17, hp: 10.5, sh: 0,  color: "#a78bfa", bits: 28,  cores: 0, sides: 4 },
-      juggernaut: { r: 29, hp: 36.0, sh: 34, color: "#fb923c", bits: 68,  cores: 2, sides: 8 },
-      fever:      { r: 21, hp: 9.0,  sh: 0,  color: "#ff66e5", bits: 20,  cores: 0, sides: 5 },
-      core:       { r: 20, hp: 16.0, sh: 0,  color: "#c45aff", bits: 10,  cores: 1, sides: 4 },
+      mini:       { r: 10, hp: 4.8,  sh: 0,   color: "#ff5c7a", bits: 2,   cores: 0, sides: 0 },
+      normal:     { r: 15, hp: 9.2,  sh: 0,   color: "#ff3b63", bits: 3,   cores: 0, sides: 0 },
+      split:      { r: 21, hp: 24.0, sh: 0,   color: "#22e698", bits: 8,   cores: 0, sides: 8 },
+      gold:       { r: 19, hp: 36.0, sh: 0,   color: "#ffbe3b", bits: 18,  cores: 0, sides: 4 },
+      runner:     { r: 16, hp: 28.0, sh: 0,   color: "#ffe055", bits: 40,  cores: 0, sides: 3 },
+      shield:     { r: 21, hp: 34.0, sh: 48,  color: "#38b6ff", bits: 26,  cores: 0, sides: 6 },
+      bomb:       { r: 18, hp: 20.0, sh: 0,   color: "#ff6b2b", bits: 13,  cores: 0, sides: 0 },
+      healer:     { r: 19, hp: 34.0, sh: 0,   color: "#38f294", bits: 28,  cores: 0, sides: 4 },
+      phantom:    { r: 17, hp: 30.0, sh: 0,   color: "#a78bfa", bits: 32,  cores: 0, sides: 4 },
+      juggernaut: { r: 30, hp: 110,  sh: 110, color: "#fb923c", bits: 85,  cores: 2, sides: 8 },
+      monolith:   { r: 34, hp: 95,   sh: 65,  color: "#38e8ff", bits: 95,  cores: 1, sides: 8 },
+      fever:      { r: 21, hp: 26.0, sh: 0,   color: "#ff66e5", bits: 24,  cores: 0, sides: 5 },
+      core:       { r: 20, hp: 42.0, sh: 0,   color: "#c45aff", bits: 12,  cores: 1, sides: 4 },
       boss: {
-        r: isMegaBoss ? 56 : 44,
-        hp: isMegaBoss ? 480 : 280,
-        sh: s.sector.id >= 2 ? (isMegaBoss ? 220 : 95) : 0,
+        r: isMegaBoss ? 58 : 46,
+        hp: isMegaBoss ? 1450 : 720,
+        sh: s.sector.id >= 2 ? (isMegaBoss ? 680 : 280) : 0,
         color: isMegaBoss ? "#ff2a85" : "#ff4db8",
-        bits: isMegaBoss ? 340 : 150,
-        cores: isMegaBoss ? 12 : 6,
+        bits: isMegaBoss ? 420 : 180,
+        cores: isMegaBoss ? 14 : 6,
         sides: isMegaBoss ? 8 : 6,
       },
     };
     const d = defs[type];
     run.nodes.push({
       type, x, y,
-      vx: (Math.random() - 0.5) * (type === "mini" ? 65 : 34),
-      vy: (Math.random() - 0.5) * (type === "mini" ? 65 : 34),
+      vx: (Math.random() - 0.5) * (type === "mini" ? 45 : 22),
+      vy: (Math.random() - 0.5) * (type === "mini" ? 45 : 22),
       r: d.r,
       hp: d.hp * hpScale,
       maxHp: d.hp * hpScale,
       shield: d.sh * shScale,
       maxShield: d.sh * shScale,
       color: d.color,
-      bits: d.bits,
+      bits: Math.round(d.bits * waveLootMult),
       cores: d.cores,
       sides: d.sides,
       isMegaBoss,
+      armorLayers: type === "monolith" ? 3 : 0,
       spawnProtect: type === "boss" ? 1.05 : 0.28,
       flash: 0,
       scale: 0.15,
@@ -489,7 +498,7 @@ window.RB = window.RB || {};
     let dmg = amount;
     let isCrit = false;
 
-    if (node.type === "boss" || node.type === "juggernaut" || node.shield > 0) {
+    if (node.type === "boss" || node.type === "juggernaut" || node.type === "monolith" || node.shield > 0) {
       dmg *= s.shieldPierceMult;
     }
 
@@ -510,6 +519,29 @@ window.RB = window.RB || {};
       }
     } else {
       node.hp -= dmg;
+    }
+
+    // 要塞モノリス：HPが33%削れるごとに外殻装甲がパキッと割れて破片＆ボーナス資源が噴き出す！
+    if (node.type === "monolith" && node.armorLayers > 1 && node.hp > 0) {
+      const targetLayers = Math.max(1, Math.ceil((node.hp / node.maxHp) * 3));
+      if (targetLayers < node.armorLayers) {
+        node.armorLayers = targetLayers;
+        addRing({ x: node.x, y: node.y, r: node.r * 0.9, maxR: node.r * 2.4, color: "#7df9ff", life: 0.85, sides: 8, lw: 2.0 });
+        for (let k = 0; k < 6; k++) {
+          const a = (Math.PI * 2 * k) / 6 + Math.random() * 0.3;
+          addParticle({ kind: "shard", x: node.x, y: node.y, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145, size: 6, rot: a, vrot: 10, sides: 4, color: "#7df9ff", life: 0.85 });
+        }
+        const chunkBits = Math.max(2, Math.round(node.bits * 0.35 * s.valMult));
+        if (run.gems.length < 160) {
+          for (let g = 0; g < 3; g++) {
+            const a = Math.random() * Math.PI * 2;
+            run.gems.push({ kind: "bits", x: node.x, y: node.y, px: node.x, py: node.y, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, val: chunkBits / 3, r: 5.2, color: "#7df9ff" });
+          }
+        } else {
+          run.earnedBits += chunkBits;
+        }
+        window.RB.Audio.boom(false);
+      }
     }
 
     node.flash = 1;
@@ -695,7 +727,7 @@ window.RB = window.RB || {};
       }
     }
 
-    const isBig = node.type === "boss" || node.type === "core" || node.type === "gold" || node.type === "runner" || node.type === "fever";
+    const isBig = node.type === "boss" || node.type === "monolith" || node.type === "juggernaut" || node.type === "core" || node.type === "gold" || node.type === "runner" || node.type === "fever";
     RB.Audio.boom(node.type === "boss");
 
     // 撃破時のパキッと弾ける幾何学リング＆回転シャード破片（ノードバスター級の割れる快感！）
@@ -733,7 +765,7 @@ window.RB = window.RB || {};
     let specialMult = 1;
     if (node.type === "gold" || node.type === "runner") specialMult *= s.rarePayoutMult;
     if (node.type === "boss") specialMult *= s.bossLootMult * s.eliteBountyMult;
-    if (node.type === "shield" || node.type === "bomb" || node.type === "juggernaut" || node.type === "healer" || node.type === "phantom") specialMult *= s.eliteBountyMult;
+    if (node.type === "shield" || node.type === "bomb" || node.type === "juggernaut" || node.type === "monolith" || node.type === "healer" || node.type === "phantom") specialMult *= s.eliteBountyMult;
 
     let jackpot = false;
     if (s.jackpotChance > 0 && Math.random() < s.jackpotChance) {
@@ -852,18 +884,18 @@ window.RB = window.RB || {};
           }
         }
       }
-      // 見た目の連射速度は最大3.2倍に抑え、超過分の速度強化はすべて追加ダメージへ変換！
+      // 見た目の連射速度は最大1.85倍にゆったり抑えて1発1発を見やすくし、超過分の速度強化はすべて追加ダメージ（重い1発）へ自動変換！
       const rawRate = s.spdMult * spdBuff;
-      const visualRate = Math.min(3.2, rawRate);
-      const speedOverflowDmg = rawRate > 3.2 ? rawRate / 3.2 : 1;
+      const visualRate = Math.min(1.85, rawRate);
+      const speedOverflowDmg = rawRate > 1.85 ? rawRate / 1.85 : 1;
       dmgBuff *= speedOverflowDmg;
       const fireDrain = visualRate / Math.max(0.5, s.spdMult);
       r.cd -= dt * fireDrain;
       r.cd2 -= dt * fireDrain;
 
-      // 攻撃の連射速度はspdMultそのまま維持しつつ、機体の飛行速度は目で追える上品な上限にソフトキャップ
-      const flightMult = Math.min(1.55, 1 + Math.log1p(Math.max(0, s.spdMult * spdBuff - 1)) * 0.24);
-      const sweeperFlightMult = Math.min(1.8, 1 + Math.log1p(Math.max(0, s.spdMult * s.sweeperSpdMult - 1)) * 0.28);
+      // 機体の飛行速度もゆったり優雅に上限設定（目で追って戦術配置を観戦できる！）
+      const flightMult = Math.min(1.28, 1 + Math.log1p(Math.max(0, s.spdMult * spdBuff - 1)) * 0.14);
+      const sweeperFlightMult = Math.min(1.45, 1 + Math.log1p(Math.max(0, s.spdMult * s.sweeperSpdMult - 1)) * 0.18);
       const steerTo = (targetAng, rate) => {
         let diff = targetAng - r.angle;
         while (diff > Math.PI) diff -= Math.PI * 2;
@@ -931,8 +963,8 @@ window.RB = window.RB || {};
               r.vx += ((dx / dist) * moveSpd * dir - (dy / dist) * 26 - r.vx) * Math.min(1, dt * 4.5);
               r.vy += ((dy / dist) * moveSpd * dir + (dx / dist) * 26 - r.vy) * Math.min(1, dt * 4.5);
             }
-            if (dist < 200 && r.cd <= 0) {
-              r.cd = 0.78 / s.spdMult;
+            if (dist < 220 && r.cd <= 0) {
+              r.cd = 1.05 / s.spdMult;
               r.recoil = 1;
               RB.Audio.shot("striker");
               const bullets = 1 + s.salvoLv;
@@ -941,8 +973,8 @@ window.RB = window.RB || {};
                 addProj({
                   kind: "bolt",
                   x: r.x + Math.cos(a) * 12, y: r.y + Math.sin(a) * 12,
-                  vx: Math.cos(a) * 510, vy: Math.sin(a) * 510,
-                  dmg: 1.08 * s.atkMult * dmgBuff,
+                  vx: Math.cos(a) * 460, vy: Math.sin(a) * 460,
+                  dmg: 1.45 * s.atkMult * dmgBuff,
                   color: r.buffed ? "#9efaff" : "#00e8ff",
                   r: r.buffed ? 3.4 : 2.8, life: 0.72,
                 });
@@ -956,13 +988,13 @@ window.RB = window.RB || {};
               r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 3.5);
               r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 3.5);
             }
-            if (dist < 450) {
+            if (dist < 480) {
               r.charge += dt * visualRate;
-              if (r.charge >= 1.65) {
+              if (r.charge >= 2.15) {
                 r.charge = 0;
                 r.recoil = 1.4;
                 RB.Audio.shot("sniper");
-                const dmg = 4.8 * s.atkMult * dmgBuff * (1 + s.sniperPierce * 0.7);
+                const dmg = 6.8 * s.atkMult * dmgBuff * (1 + s.sniperPierce * 0.7);
                 const len = s.sniperPierce > 0 ? 540 : dist + 14;
                 const ex = r.x + Math.cos(aimAngle) * len;
                 const ey = r.y + Math.sin(aimAngle) * len;
@@ -1005,10 +1037,10 @@ window.RB = window.RB || {};
               addParticle({ x: r.x - Math.cos(aimAngle) * 10, y: r.y - Math.sin(aimAngle) * 10, vx: -r.vx * 0.25, vy: -r.vy * 0.25, size: 3, color: r.buffed ? "#ffdf6b" : "#ff7a2e", life: 0.5 });
             }
             if (dist <= t.r + 18 && r.cd <= 0) {
-              r.cd = 0.58 / s.spdMult;
+              r.cd = 0.85 / s.spdMult;
               r.recoil = 1.2;
               RB.Audio.shot("berserk");
-              const dmg = 2.6 * s.atkMult * dmgBuff;
+              const dmg = 3.6 * s.atkMult * dmgBuff;
               damageNode(t, dmg, r.x, r.y);
               r.vx = -(dx / dist) * 78;
               r.vy = -(dy / dist) * 78;
@@ -1043,8 +1075,8 @@ window.RB = window.RB || {};
               r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 3.5);
               r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 3.5);
             }
-            if (dist < 390 && r.cd <= 0) {
-              r.cd = 1.85 / s.spdMult;
+            if (dist < 420 && r.cd <= 0) {
+              r.cd = 2.45 / s.spdMult;
               r.recoil = 1.1;
               RB.Audio.shot("missile");
               const count = 2 + s.salvoLv * 2;
@@ -1054,7 +1086,7 @@ window.RB = window.RB || {};
                   kind: "missile",
                   x: r.x, y: r.y, px: r.x, py: r.y,
                   vx: Math.cos(a) * 195, vy: Math.sin(a) * 195,
-                  dmg: 2.35 * s.atkMult * dmgBuff * s.blastDmgMult,
+                  dmg: 3.1 * s.atkMult * dmgBuff * s.blastDmgMult,
                   blastR: 60 * s.blastScale,
                   color: "#ffbe3b", r: 3.8, target: t, life: 2.2,
                 });
@@ -1069,11 +1101,11 @@ window.RB = window.RB || {};
               r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 3);
               r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 3);
             }
-            if (dist < 470 && r.cd <= 0) {
-              r.cd = 2.15 / s.spdMult;
+            if (dist < 500 && r.cd <= 0) {
+              r.cd = 2.95 / s.spdMult;
               r.recoil = 1.2;
               RB.Audio.shot("sweep");
-              const dmg = 2.6 * s.atkMult * dmgBuff * (1 + s.carrierTwinLv * 0.45);
+              const dmg = 3.4 * s.atkMult * dmgBuff * (1 + s.carrierTwinLv * 0.45);
               const col = r.buffed ? "#a8faff" : "#5ceeff";
               const count = 3 + s.carrierTwinLv * 2;
               const spread = 0.72;
@@ -1095,8 +1127,8 @@ window.RB = window.RB || {};
               r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 3.8);
               r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 3.8);
             }
-            if (dist < 390 && r.cd <= 0) {
-              r.cd = 3.2 / s.spdMult;
+            if (dist < 420 && r.cd <= 0) {
+              r.cd = 4.1 / s.spdMult;
               r.recoil = 1.2;
               RB.Audio.shot("gravity");
               addBeam({ kind: "arc", x1: r.x, y1: r.y, x2: t.x, y2: t.y, color: "#c49bff", life: 0.85, width: 1.6 });
@@ -1116,7 +1148,7 @@ window.RB = window.RB || {};
               r.vy += ((dy / dist) * moveSpd - r.vy) * Math.min(1, dt * 4.6);
             }
             if (dist < 84 && r.cd <= 0) {
-              r.cd = 1.75 / s.spdMult;
+              r.cd = 2.45 / s.spdMult;
               r.recoil = 1.4;
               RB.Audio.shot("nova");
               const rad = (122 + s.novaSuperLv * 18) * s.blastScale;
@@ -1125,7 +1157,7 @@ window.RB = window.RB || {};
               for (const o of run.nodes) {
                 if (o.hp > 0 && Math.hypot(o.x - r.x, o.y - r.y) <= rad + o.r) {
                   o.novaChain = Math.max(o.novaChain, 1 + s.novaSuperLv);
-                  damageNode(o, 2.8 * s.atkMult * dmgBuff * s.blastDmgMult, r.x, r.y, false, true);
+                  damageNode(o, 3.8 * s.atkMult * dmgBuff * s.blastDmgMult, r.x, r.y, false, true);
                 }
               }
               r.target = null;
@@ -1140,8 +1172,8 @@ window.RB = window.RB || {};
               r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 2.8);
             }
             const titanMult = Math.max(1, s.titans) * s.titanSynergyMult;
-            if (dist < 480 && r.cd <= 0) {
-              r.cd = 1.3 / (s.spdMult * (s.titanSynergyMult > 1.5 ? 1.35 : 1));
+            if (dist < 520 && r.cd <= 0) {
+              r.cd = 1.85 / (s.spdMult * (s.titanSynergyMult > 1.5 ? 1.35 : 1));
               r.recoil = 1.25;
               RB.Audio.shot("sweep");
               const fan = 5;
@@ -1150,14 +1182,14 @@ window.RB = window.RB || {};
                 addProj({
                   kind: "cutter",
                   x: r.x + Math.cos(a) * 20, y: r.y + Math.sin(a) * 20,
-                  vx: Math.cos(a) * 500, vy: Math.sin(a) * 500,
-                  dmg: 5.2 * s.atkMult * dmgBuff * titanMult,
+                  vx: Math.cos(a) * 460, vy: Math.sin(a) * 460,
+                  dmg: 7.4 * s.atkMult * dmgBuff * titanMult,
                   color: "#7df9ff", r: 13, life: 1.0, pierce: 6, hitIds: new Set(),
                 });
               }
             }
-            if (dist < 460 && r.cd2 <= 0) {
-              r.cd2 = 1.15 / (s.spdMult * (s.titanSynergyMult > 1.5 ? 1.35 : 1));
+            if (dist < 500 && r.cd2 <= 0) {
+              r.cd2 = 1.65 / (s.spdMult * (s.titanSynergyMult > 1.5 ? 1.35 : 1));
               RB.Audio.shot("missile");
               for (let m = 0; m < 4; m++) {
                 const a = aimAngle + (Math.random() - 0.5) * 1.6;
@@ -1181,8 +1213,8 @@ window.RB = window.RB || {};
               r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 2.5);
             }
             const dMult = Math.max(1, s.dreadnoughts) * s.titanSynergyMult * 2.2;
-            if (dist < 560 && r.cd <= 0) {
-              r.cd = 1.45 / s.spdMult;
+            if (dist < 580 && r.cd <= 0) {
+              r.cd = 2.15 / s.spdMult;
               r.recoil = 1.35;
               RB.Audio.shot("sweep");
               [-0.42, 0, 0.42].forEach(off => {
@@ -1190,15 +1222,15 @@ window.RB = window.RB || {};
                 addProj({
                   kind: "disc",
                   x: r.x + Math.cos(a) * 24, y: r.y + Math.sin(a) * 24,
-                  vx: Math.cos(a) * 380, vy: Math.sin(a) * 380,
+                  vx: Math.cos(a) * 350, vy: Math.sin(a) * 350,
                   rot: 0,
-                  dmg: 8.5 * s.atkMult * dmgBuff * dMult,
+                  dmg: 12.0 * s.atkMult * dmgBuff * dMult,
                   color: "#ffe08a", r: 15, life: 1.4, pierce: 8, hitIds: new Set(),
                 });
               });
             }
-            if (dist < 420 && r.cd2 <= 0) {
-              r.cd2 = 1.75 / s.spdMult;
+            if (dist < 460 && r.cd2 <= 0) {
+              r.cd2 = 2.45 / s.spdMult;
               RB.Audio.shot("nova");
               const nRad = 180 * s.blastScale;
               addRing({ x: t.x, y: t.y, r: 16, maxR: nRad * 0.9, color: "#ffe08a", life: 0.95, sides: 6, lw: 2.2 });
@@ -1250,6 +1282,12 @@ window.RB = window.RB || {};
 
     const scaledDt = dt * RB.state.speed;
     run.clock += scaledDt;
+    run.runElapsed += scaledDt;
+    const nextWave = 1 + Math.floor(run.runElapsed / 12);
+    if (nextWave > run.wave) {
+      run.wave = nextWave;
+      addFloat({ x: run.w / 2, y: run.h * 0.16, vy: -18, text: `WAVE ${run.wave} · ENEMY HP UP!`, color: "#7df9ff", size: 15, life: 1.3 }, true);
+    }
     const s = run.stats;
 
     // 背景粒子
@@ -2115,6 +2153,14 @@ window.RB = window.RB || {};
       } else if (n.type === "healer") {
         c2d.strokeStyle = "#e6fff3"; c2d.lineWidth = 2.4;
         c2d.beginPath(); c2d.moveTo(n.x - 6, n.y); c2d.lineTo(n.x + 6, n.y); c2d.moveTo(n.x, n.y - 6); c2d.lineTo(n.x, n.y + 6); c2d.stroke();
+      } else if (n.type === "monolith") {
+        // 多層装甲モノリス：残り装甲層数ぶんの八角フレームを描画！
+        for (let al = 1; al <= (n.armorLayers || 0); al++) {
+          c2d.strokeStyle = al === 3 ? "#9efaff" : al === 2 ? "#38e8ff" : "#00a8cc";
+          c2d.lineWidth = 1.8;
+          drawPoly(n.x, n.y, rad + al * 4.5, 8, n.rot * (al % 2 === 0 ? -0.7 : 0.7));
+          c2d.stroke();
+        }
       }
 
       // シールドバリアリング
@@ -2320,7 +2366,8 @@ window.RB = window.RB || {};
     const pct = Math.max(0, Math.min(100, (run.timeLeft / run.maxTime) * 100));
     document.getElementById("timer-fill").style.width = pct + "%";
     const fTag = run.feverLeft > 0 ? `  ·  FEVER ${run.feverLeft.toFixed(1)}s` : "";
-    document.getElementById("timer-text").textContent = run.timeLeft.toFixed(1) + "s" + fTag;
+    const wTag = run.wave > 1 ? `WAVE ${run.wave}  ·  ` : "";
+    document.getElementById("timer-text").textContent = wTag + run.timeLeft.toFixed(1) + "s" + fTag;
     document.getElementById("hud-enemies").textContent = RB.fmt(run.nodes.length);
     document.getElementById("hud-kills").textContent = RB.fmt(run.kills);
     document.getElementById("hud-earned").textContent = "+" + RB.fmt(Math.round(run.earnedBits));

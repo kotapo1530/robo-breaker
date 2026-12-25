@@ -19,90 +19,90 @@ window.RB = window.RB || {};
       id: 0, code: "SECTOR 01", bossReqNext: 1,
       name: { ja: "TRAINING GRID", en: "TRAINING GRID" },
       desc: { ja: "基本戦場。精鋭ロボと司令官操作で最初のBOSSを撃破し次へ進もう。", en: "Starter sector. Master your squad and defeat the first Sector Boss." },
-      hpMult: 2.8, rewardMult: 1, coreMult: 1, quantaDrop: 0, astraDrop: 0,
+      hpMult: 3.0, rewardMult: 1, coreMult: 1, quantaDrop: 0, astraDrop: 0, mapBonus: 0,
       color: "#00e8ff", bg: "#040811", grid: "rgba(32, 62, 98, 0.25)",
-      gimmicks: { runner: 0, shield: 0, bomb: 0, healer: 0, phantom: 0, juggernaut: 0, maxBoss: 1, megaTitan: false },
+      gimmicks: { runner: 0, shield: 0, bomb: 0, healer: 0, phantom: 0, juggernaut: 0, monolith: 0.04, maxBoss: 1, megaTitan: false },
       tags: { ja: ["基本ノード", "ゴールド敵", "初級BOSS"], en: ["Standard Nodes", "Gold Nodes", "Sector Boss"] },
     },
     {
       id: 1, code: "SECTOR 02", bossReqNext: 2,
       name: { ja: "ASTEROID VEIN", en: "ASTEROID VEIN" },
       desc: { ja: "小惑星鉱脈。逃げ回る黄金の「逃走トレジャー敵」が出現！集結で囲い込め！", en: "Asteroid belt introducing fast golden Treasure Runners—rally to trap them!" },
-      hpMult: 18, rewardMult: 4.2, coreMult: 2, quantaDrop: 0, astraDrop: 0,
+      hpMult: 26, rewardMult: 4.0, coreMult: 2, quantaDrop: 0, astraDrop: 0, mapBonus: 0.14,
       color: "#ffbe3b", bg: "#0a0804", grid: "rgba(102, 74, 24, 0.24)",
-      gimmicks: { runner: 0.08, shield: 0, bomb: 0, healer: 0, phantom: 0, juggernaut: 0, maxBoss: 1, megaTitan: false },
+      gimmicks: { runner: 0.08, shield: 0, bomb: 0, healer: 0, phantom: 0, juggernaut: 0, monolith: 0.07, maxBoss: 1, megaTitan: false },
       tags: { ja: ["報酬 ×4.5", "逃走トレジャー敵", "BOSS 2体撃破で次へ"], en: ["Loot x4.5", "Treasure Runners", "2 Boss Kills"] },
     },
     {
       id: 2, code: "SECTOR 03", bossReqNext: 2,
       name: { ja: "GRAVITY RIFT", en: "GRAVITY RIFT" },
       desc: { ja: "重力裂け目。外周バリアを持つ「シールド敵」が出現！破砕弾と貫通レーザーが刺さる。", en: "Gravity rift featuring Shielded Nodes. Armor-piercing fire breaks them fast." },
-      hpMult: 110, rewardMult: 18, coreMult: 4, quantaDrop: 0, astraDrop: 0,
+      hpMult: 240, rewardMult: 16, coreMult: 4, quantaDrop: 0, astraDrop: 0, mapBonus: 0.28,
       color: "#c45aff", bg: "#080512", grid: "rgba(88, 42, 128, 0.26)",
-      gimmicks: { runner: 0.08, shield: 0.16, bomb: 0, healer: 0, phantom: 0, juggernaut: 0, maxBoss: 1, megaTitan: false },
+      gimmicks: { runner: 0.08, shield: 0.16, bomb: 0, healer: 0, phantom: 0, juggernaut: 0, monolith: 0.08, maxBoss: 1, megaTitan: false },
       tags: { ja: ["報酬 ×20", "シールド敵", "高密度分裂"], en: ["Loot x20", "Shielded Nodes", "Dense Clusters"] },
     },
     {
       id: 3, code: "SECTOR 04", bossReqNext: 3,
       name: { ja: "REACTOR CORE", en: "REACTOR CORE" },
       desc: { ja: "炉心エリア。周囲を巻き込む「連鎖爆弾コア」が出現！ここから量子転生が本番に。", en: "Volatile core with explosive Bomb Nodes. Prime zone for your first Quantum Reboots." },
-      hpMult: 700, rewardMult: 80, coreMult: 9, quantaDrop: 1, astraDrop: 0,
+      hpMult: 2400, rewardMult: 70, coreMult: 9, quantaDrop: 1, astraDrop: 0, mapBonus: 0.42,
       color: "#ff6b2b", bg: "#110604", grid: "rgba(128, 52, 26, 0.26)",
-      gimmicks: { runner: 0.08, shield: 0.16, bomb: 0.13, healer: 0, phantom: 0, juggernaut: 0, maxBoss: 1, megaTitan: false },
+      gimmicks: { runner: 0.08, shield: 0.16, bomb: 0.13, healer: 0, phantom: 0, juggernaut: 0, monolith: 0.09, maxBoss: 1, megaTitan: false },
       tags: { ja: ["報酬 ×95", "連鎖爆弾コア", "BOSSクォンタ"], en: ["Loot x95", "Bomb Cores", "Boss Quanta"] },
     },
     {
       id: 4, code: "SECTOR 05", bossReqNext: 3,
       name: { ja: "FORTRESS NEXUS", en: "FORTRESS NEXUS" },
       desc: { ja: "要塞中枢。周囲の敵を回復する「再生ヒール敵」＆ツインBOSSが出現！集結で即処理せよ！", en: "Fortress zone with Healer Nodes that repair allies + Twin Boss raids!" },
-      hpMult: 4500, rewardMult: 380, coreMult: 22, quantaDrop: 2, astraDrop: 0,
+      hpMult: 25000, rewardMult: 320, coreMult: 22, quantaDrop: 2, astraDrop: 0, mapBonus: 0.56,
       color: "#38f294", bg: "#030f0a", grid: "rgba(28, 108, 72, 0.25)",
-      gimmicks: { runner: 0.09, shield: 0.17, bomb: 0.13, healer: 0.09, phantom: 0, juggernaut: 0, maxBoss: 2, megaTitan: false },
+      gimmicks: { runner: 0.09, shield: 0.17, bomb: 0.13, healer: 0.09, phantom: 0, juggernaut: 0, monolith: 0.1, maxBoss: 2, megaTitan: false },
       tags: { ja: ["報酬 ×450", "再生ヒール敵", "ツインBOSS"], en: ["Loot x450", "Healer Nodes", "Twin Bosses"] },
     },
     {
       id: 5, code: "SECTOR 06", bossReqNext: 3,
       name: { ja: "NEBULA SWARM", en: "NEBULA SWARM" },
       desc: { ja: "星雲大群域。瞬間移動する「ファントム敵」が出現！ここ到達で星域アセンション解禁！", en: "Swarm nebula with teleporting Phantom Nodes. Unlocks Tier-2 Stellar Ascension!" },
-      hpMult: 30000, rewardMult: 1900, coreMult: 55, quantaDrop: 5, astraDrop: 0,
+      hpMult: 280000, rewardMult: 1500, coreMult: 55, quantaDrop: 5, astraDrop: 0, mapBonus: 0.70,
       color: "#ff5ec4", bg: "#10050e", grid: "rgba(130, 38, 100, 0.25)",
-      gimmicks: { runner: 0.09, shield: 0.16, bomb: 0.13, healer: 0.09, phantom: 0.11, juggernaut: 0, maxBoss: 2, megaTitan: false },
+      gimmicks: { runner: 0.09, shield: 0.16, bomb: 0.13, healer: 0.09, phantom: 0.11, juggernaut: 0, monolith: 0.1, maxBoss: 2, megaTitan: false },
       tags: { ja: ["報酬 ×2.3K", "ファントム敵", "アセンション解禁域"], en: ["Loot x2.3K", "Phantom Nodes", "Ascension Gate"] },
     },
     {
       id: 6, code: "SECTOR 07", bossReqNext: 4,
       name: { ja: "TITAN FOUNDRY", en: "TITAN FOUNDRY" },
       desc: { ja: "タイタン工廠。超硬装甲の「ジャガーノート敵」が出現！割ると莫大なCORES＆BITS！", en: "Heavy forge housing armored Juggernauts packed with massive CORES & BITS!" },
-      hpMult: 220000, rewardMult: 10000, coreMult: 140, quantaDrop: 12, astraDrop: 1,
+      hpMult: 3200000, rewardMult: 7500, coreMult: 140, quantaDrop: 12, astraDrop: 1, mapBonus: 0.84,
       color: "#f97316", bg: "#120903", grid: "rgba(136, 70, 22, 0.26)",
-      gimmicks: { runner: 0.08, shield: 0.17, bomb: 0.14, healer: 0.09, phantom: 0.1, juggernaut: 0.08, maxBoss: 2, megaTitan: false },
+      gimmicks: { runner: 0.08, shield: 0.17, bomb: 0.14, healer: 0.09, phantom: 0.1, juggernaut: 0.08, monolith: 0.11, maxBoss: 2, megaTitan: false },
       tags: { ja: ["報酬 ×12.5K", "重装甲ジャガーノート", "ASTRA抽出"], en: ["Loot x12.5K", "Juggernauts", "Astra Drops"] },
     },
     {
       id: 7, code: "SECTOR 08", bossReqNext: 4,
       name: { ja: "VOID SINGULARITY", en: "VOID SINGULARITY" },
       desc: { ja: "虚無特異点。全ギミック敵が総登場する超高密度エリア。モジュール編成の腕が試される！", en: "Abyssal singularity combining every enemy archetype in dense high-value waves." },
-      hpMult: 1800000, rewardMult: 60000, coreMult: 380, quantaDrop: 28, astraDrop: 2,
+      hpMult: 40000000, rewardMult: 42000, coreMult: 380, quantaDrop: 28, astraDrop: 2, mapBonus: 0.98,
       color: "#7dd3fc", bg: "#030812", grid: "rgba(42, 92, 148, 0.26)",
-      gimmicks: { runner: 0.09, shield: 0.18, bomb: 0.15, healer: 0.1, phantom: 0.11, juggernaut: 0.09, maxBoss: 2, megaTitan: false },
+      gimmicks: { runner: 0.09, shield: 0.18, bomb: 0.15, healer: 0.1, phantom: 0.11, juggernaut: 0.09, monolith: 0.11, maxBoss: 2, megaTitan: false },
       tags: { ja: ["報酬 ×72K", "全ギミック総登場", "BOSS ASTRA ×2"], en: ["Loot x72K", "All Archetypes", "Boss Astra x2"] },
     },
     {
       id: 8, code: "SECTOR 09", bossReqNext: 5,
       name: { ja: "SOLAR CITADEL", en: "SOLAR CITADEL" },
       desc: { ja: "太陽要塞。最大3体のBOSSが同時襲来する激戦区！SOLAR DREADNOUGHTで焼き尽くせ！", en: "Triple-Boss citadel! Deploy your Solar Dreadnought and Mk.II fleet to survive." },
-      hpMult: 16000000, rewardMult: 380000, coreMult: 1000, quantaDrop: 70, astraDrop: 4,
+      hpMult: 550000000, rewardMult: 260000, coreMult: 1000, quantaDrop: 70, astraDrop: 4, mapBonus: 1.12,
       color: "#facc15", bg: "#100c02", grid: "rgba(135, 108, 22, 0.25)",
-      gimmicks: { runner: 0.09, shield: 0.18, bomb: 0.15, healer: 0.1, phantom: 0.11, juggernaut: 0.1, maxBoss: 3, megaTitan: false },
+      gimmicks: { runner: 0.09, shield: 0.18, bomb: 0.15, healer: 0.1, phantom: 0.11, juggernaut: 0.1, monolith: 0.12, maxBoss: 3, megaTitan: false },
       tags: { ja: ["報酬 ×440K", "トリプルBOSS", "最終前哨戦"], en: ["Loot x440K", "Triple Bosses", "Penultimate"] },
     },
     {
       id: 9, code: "SECTOR 10", bossReqNext: 0,
       name: { ja: "OMEGA HORIZON", en: "OMEGA HORIZON" },
       desc: { ja: "最終決戦領域。超巨大オメガ・タイタンが君臨する終着点！撃破して『ETERNAL OMEGA』へ！", en: "The ultimate frontier guarded by Omega Titans. Conquer it to unlock ETERNAL OMEGA!" },
-      hpMult: 160000000, rewardMult: 2600000, coreMult: 3000, quantaDrop: 180, astraDrop: 10,
+      hpMult: 8000000000, rewardMult: 1800000, coreMult: 3000, quantaDrop: 180, astraDrop: 10, mapBonus: 1.25,
       color: "#ff2e88", bg: "#12030b", grid: "rgba(145, 28, 86, 0.27)",
-      gimmicks: { runner: 0.1, shield: 0.19, bomb: 0.16, healer: 0.1, phantom: 0.12, juggernaut: 0.11, maxBoss: 3, megaTitan: true },
+      gimmicks: { runner: 0.1, shield: 0.19, bomb: 0.16, healer: 0.1, phantom: 0.12, juggernaut: 0.11, monolith: 0.12, maxBoss: 3, megaTitan: true },
       tags: { ja: ["報酬 ×3.0M", "オメガ・タイタン", "最終領域"], en: ["Loot x3.0M", "Omega Titan", "Final Frontier"] },
     },
   ];
@@ -501,7 +501,7 @@ window.RB = window.RB || {};
       name: { ja: "合体機 OMEGA TITAN", en: "OMEGA TITAN MECH" },
       desc: { ja: "全ロボ技術の結晶！貫通プラズマ弾幕とホーミング・マイクロミサイルを連射する巨大決戦機！", en: "Colossal flagship mech firing piercing plasma arcs and homing missile barrages!" },
       effect: l => l > 0 ? { ja: "決戦機 OMEGA TITAN 出撃中！", en: "OMEGA TITAN DEPLOYED!" } : { ja: "究極合体ロボ解禁", en: "Unlock Flagship Titan" },
-      currency: "both", baseCost: { bits: 900000, cores: 120 }, costMult: 1,
+      currency: "both", baseCost: { bits: 3000000, cores: 350 }, costMult: 1,
     },
     // 右ルート：経済・回収・レア敵
     {
@@ -678,8 +678,8 @@ window.RB = window.RB || {};
       id: "core_atk", parent: "core_unlock", gx: -1, gy: 2, max: 8, icon: "reactor",
       name: { ja: "量子リアクター", en: "CORE REACTOR" },
       desc: { ja: "CORESを使い、全部隊と司令官の攻撃力を乗算で引き上げる。", en: "Multiplies all squad and Commander damage exponentially." },
-      effect: l => ({ ja: `全ダメージ ×${Math.pow(1.65, l).toFixed(1)}`, en: `Total DMG x${Math.pow(1.65, l).toFixed(1)}` }),
-      currency: "cores", baseCost: 4, costMult: 2.6,
+      effect: l => ({ ja: `全ダメージ ×${Math.pow(1.35, l).toFixed(2)}`, en: `Total DMG x${Math.pow(1.35, l).toFixed(2)}` }),
+      currency: "cores", baseCost: 8, costMult: 3.2,
     },
     {
       id: "core_crit_dmg", parent: "core_atk", gx: -1, gy: 3, max: 5, icon: "bolt",
@@ -692,8 +692,8 @@ window.RB = window.RB || {};
       id: "core_val", parent: "core_unlock", gx: 1, gy: 2, max: 8, icon: "diamond",
       name: { ja: "軌道精錬所", en: "ORBITAL REFINERY" },
       desc: { ja: "CORESを使い、獲得するBITSを乗算で倍増させる。", en: "Multiplies all BITS income exponentially." },
-      effect: l => ({ ja: `獲得BITS ×${Math.pow(1.75, l).toFixed(1)}`, en: `BITS Gain x${Math.pow(1.75, l).toFixed(1)}` }),
-      currency: "cores", baseCost: 4, costMult: 2.6,
+      effect: l => ({ ja: `獲得BITS ×${Math.pow(1.38, l).toFixed(2)}`, en: `BITS Gain x${Math.pow(1.38, l).toFixed(2)}` }),
+      currency: "cores", baseCost: 8, costMult: 3.2,
     },
     {
       id: "core_drop_rate", parent: "core_val", gx: 1, gy: 3, max: 5, icon: "core",
@@ -720,15 +720,15 @@ window.RB = window.RB || {};
       id: "sector_amplifier", parent: "boss_rush", gx: 0, gy: 4, max: 6, icon: "sector",
       name: { ja: "セクター倍率増幅器", en: "SECTOR AMP" },
       desc: { ja: "セクター2以降の報酬倍率をさらに乗算で引き上げる！", en: "Further multiplies the reward bonus of higher Sectors." },
-      effect: l => ({ ja: `セクター報酬さらに ×${(1 + l * 0.6).toFixed(1)}`, en: `Sector Bonus x${(1 + l * 0.6).toFixed(1)}` }),
-      currency: "cores", baseCost: 60, costMult: 3.1,
+      effect: l => ({ ja: `セクター報酬さらに ×${(1 + l * 0.4).toFixed(1)}`, en: `Sector Bonus x${(1 + l * 0.4).toFixed(1)}` }),
+      currency: "cores", baseCost: 110, costMult: 3.5,
     },
     {
       id: "omega_protocol", parent: "sector_amplifier", gx: 0, gy: 5, max: 6, icon: "crown",
       name: { ja: "オメガ・プロトコル", en: "OMEGA PROTOCOL" },
-      desc: { ja: "通常技術ツリーの極致。全火力×2.2＆全報酬×2.2の超乗算！", en: "Pinnacle of standard tech: multiplies both damage and loot by 2.2x per level." },
-      effect: l => ({ ja: `全火力＆全報酬 ×${Math.pow(2.2, l).toFixed(1)}`, en: `DMG & Loot x${Math.pow(2.2, l).toFixed(1)}` }),
-      currency: "both", baseCost: { bits: 250000, cores: 120 }, costMult: 4.5,
+      desc: { ja: "通常技術ツリーの極致。全火力×1.55＆全報酬×1.55の超乗算！", en: "Pinnacle of standard tech: multiplies both damage and loot by 1.55x per level." },
+      effect: l => ({ ja: `全火力＆全報酬 ×${Math.pow(1.55, l).toFixed(2)}`, en: `DMG & Loot x${Math.pow(1.55, l).toFixed(2)}` }),
+      currency: "both", baseCost: { bits: 5000000, cores: 600 }, costMult: 6.0,
     },
   ];
 
@@ -1215,8 +1215,8 @@ window.RB = window.RB || {};
 
   function calcPendingQuanta() {
     const s = window.RB.state;
-    if (s.cycleBits < 250000) return 0;
-    const base = Math.floor(Math.pow(s.cycleBits / 100000, 0.28));
+    if (s.cycleBits < 350000) return 0;
+    const base = Math.floor(Math.pow(s.cycleBits / 140000, 0.27));
     const mult = (1 + qlv("q_quanta_gain") * 0.55)
       * Math.pow(2, alv("a_quanta_keep"))
       * (hasMod("m_siphon") ? 1.8 : 1)
@@ -1248,18 +1248,18 @@ window.RB = window.RB || {};
     const qVal = Math.pow(2.1, qlv("q_bits_mult")) * Math.pow(2.6, qlv("q_singularity")) * Math.pow(2, qlv("q_infinite_q"));
     const aAtk = Math.pow(4, alv("a_dmg_exp")) * Math.pow(3, alv("a_mk2")) * Math.pow(3, alv("a_god_fleet")) * Math.pow(3, alv("a_beyond"));
     const aVal = Math.pow(4, alv("a_loot_exp")) * Math.pow(3, alv("a_beyond"));
-    const omegaMult = Math.pow(2.2, lv("omega_protocol"));
+    const omegaMult = Math.pow(1.55, lv("omega_protocol"));
 
     const chalDmgBonus = (hasChal("c_no_cmd") ? 1.5 : 1) * (hasChal("c_omega_trial") ? 3.0 : 1);
     const chalLootBonus = (hasChal("c_blitz") ? 1.4 : 1) * (hasChal("c_swarm_hell") ? 1.8 : 1) * (hasChal("c_omega_trial") ? 3.0 : 1);
     const modDmgBonus = (hasMod("m_glass") ? 2.3 : 1) * (hasMod("m_omega_core") ? 2.0 : 1);
     const modLootBonus = (hasMod("m_omega_core") ? 2.0 : 1);
 
-    const atkMult = (1 + lv("robo_atk") * 0.24) * Math.pow(1.65, lv("core_atk")) * omegaMult * qAtk * aAtk * chalMetaMult * chalDmgBonus * modDmgBonus;
+    const atkMult = (1 + lv("robo_atk") * 0.24) * Math.pow(1.35, lv("core_atk")) * omegaMult * qAtk * aAtk * chalMetaMult * chalDmgBonus * modDmgBonus;
     const spdMult = (1 + lv("robo_spd") * 0.10) * (1 + qlv("q_spd_mult") * 0.10) * (1 + alv("a_god_fleet") * 0.18) * (hasMod("m_blade") ? 1.12 : 1);
 
-    const secReward = sec.id === 0 ? 1 : sec.rewardMult * (1 + lv("sector_amplifier") * 0.6);
-    const valMult = (1 + lv("val") * 0.35) * Math.pow(1.75, lv("core_val")) * omegaMult * qVal * aVal * secReward * achMult * chalMetaMult * chalLootBonus * modLootBonus;
+    const secReward = sec.id === 0 ? 1 : sec.rewardMult * (1 + lv("sector_amplifier") * 0.4);
+    const valMult = (1 + lv("val") * 0.35) * Math.pow(1.38, lv("core_val")) * omegaMult * qVal * aVal * secReward * achMult * chalMetaMult * chalLootBonus * modLootBonus;
     const coreMult = sec.coreMult * (1 + lv("core_drop_rate")) * Math.pow(1.9, qlv("q_core_mult")) * (hasMod("m_core_tap") ? 2.5 : 1) * (hasMod("m_omega_core") ? 2.0 : 1);
 
     const cloneBonus = qlv("q_clone_army");
@@ -1304,7 +1304,7 @@ window.RB = window.RB || {};
       coreMult,
       quantaMult: (1 + qlv("q_quanta_gain") * 0.55) * Math.pow(2, alv("a_quanta_keep")) * (hasMod("m_siphon") ? 1.8 : 1) * (hasChal("c_boss_duo") ? 1.8 : 1),
       astraMult: (1 + alv("a_astra_gain") * 0.7) * (qlv("q_astra_gate") > 0 ? 1.5 : 1) * (hasMod("m_astra_siphon") ? 2.0 : 1) * (hasChal("c_void_trial") ? 1.8 : 1),
-      worldScale: Math.min(2.2, 1 + swarmLv * 0.2 + (lv("mega_swarm") > 0 ? 0.15 : 0)),
+      worldScale: Math.min(2.8, 1 + (sec.mapBonus || 0) + swarmLv * 0.18 + lv("mega_swarm") * 0.12),
       swarmLv,
       megaSwarmLv: lv("mega_swarm"),
       splitChance: lv("split_node") * 0.1 + (sec.id >= 2 ? 0.05 : 0),
@@ -1315,6 +1315,7 @@ window.RB = window.RB || {};
       healerChance: sec.gimmicks.healer || 0,
       phantomChance: sec.gimmicks.phantom || 0,
       juggernautChance: sec.gimmicks.juggernaut || 0,
+      monolithChance: sec.gimmicks.monolith || 0,
       shieldPierceMult: (1 + lv("armor_pierce") * 0.38) * Math.pow(2.5, alv("a_boss_slayer")) * (hasMod("m_boss") ? 2.4 : 1) * (hasChal("c_iron_wall") ? 2.0 : 1),
       blastScale: (1 + lv("plasma_ammo") * 0.12) * (hasMod("m_orbital") ? 1.15 : 1),
       blastDmgMult: (1 + lv("plasma_ammo") * 0.25) * (hasMod("m_chain") ? 1.6 : 1),
@@ -1336,8 +1337,8 @@ window.RB = window.RB || {};
       novaSuperLv: lv("nova_super"),
       forkChainLv: lv("chain_overload"),
       titanSynergyMult: (1 + alv("a_titan_legion")) * (hasMod("m_titan_sync") ? 2.0 : 1),
-      cmdDamage: 0.62 * (1 + lv("cmd_cannon") * 0.32) * Math.pow(2.2, qlv("q_cmd_god")) * Math.pow(4, alv("a_cmd_stellar")) * (hasChal("c_solo_cmd") ? 2.5 : 1) * atkMult,
-      cmdFireRate: 1.55 * Math.min(2.6, spdMult),
+      cmdDamage: 0.78 * (1 + lv("cmd_cannon") * 0.32) * Math.pow(2.2, qlv("q_cmd_god")) * Math.pow(4, alv("a_cmd_stellar")) * (hasChal("c_solo_cmd") ? 2.5 : 1) * atkMult,
+      cmdFireRate: 1.15 * Math.min(1.85, spdMult),
       cmdRange: 88 + lv("cmd_cannon") * 18 + qlv("q_cmd_god") * 16,
       cmdMultiLock: 1 + lv("cmd_cannon") + qlv("q_cmd_god") * 2,
       cmdMagnet: 72 + lv("cmd_aura") * 26 + lv("sweeper_mag") * 40 + (megaVac === 1 ? 350 : megaVac >= 2 ? 2800 : 0),
