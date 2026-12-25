@@ -690,12 +690,12 @@ window.RB = window.RB || {};
           color: "#38f294", size: 17, life: 1.8,
         });
       }
-      if (s.sector.quantaDrop > 0 && s.bossQuantaLv > 0) {
-        const qGain = Math.max(1, Math.round(s.sector.quantaDrop * s.bossQuantaLv * s.quantaMult));
+      if (s.sector.quantaDrop > 0) {
+        const qGain = Math.max(1, Math.round(s.sector.quantaDrop * (1 + s.bossQuantaLv) * s.quantaMult));
         run.earnedQuanta += qGain;
         run.floats.push({ x: node.x, y: node.y + 18, vy: -30, text: `+${RB.fmt(qGain)} QUANTA`, color: "#4cf5ff", size: 15, life: 1.5 });
       }
-      if (s.sector.astraDrop > 0 && RB.state.ascensions >= 1) {
+      if (s.sector.astraDrop > 0) {
         const aGain = Math.max(1, Math.round(s.sector.astraDrop * s.bossAstraMult * s.astraMult));
         run.earnedAstra += aGain;
         run.floats.push({ x: node.x, y: node.y + 34, vy: -26, text: `+${RB.fmt(aGain)} ASTRA`, color: "#ffe08a", size: 15, life: 1.5 });

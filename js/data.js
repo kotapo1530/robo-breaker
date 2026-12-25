@@ -879,8 +879,8 @@ window.RB = window.RB || {};
     {
       id: "q_boss_quanta", parent: "q_cmd_god", gx: 1, gy: 2, max: 5, icon: "boss", unique: true,
       name: { ja: "BOSSクォンタ抽出", en: "BOSS QUANTA TAP" },
-      desc: { ja: "セクター4以上のBOSS撃破で直接QUANTAがドロップ！", en: "Bosses in Sector 4+ directly drop QUANTA on defeat!" },
-      effect: l => l === 0 ? { ja: "未解放", en: "Locked" } : { ja: `BOSS直接QUANTA ×${l}`, en: `Direct Boss Quanta x${l}` },
+      desc: { ja: "セクター4以上のBOSSから直接落ちるQUANTA獲得量をさらに倍増する！", en: "Multiplies direct QUANTA dropped by Sector 4+ Bosses!" },
+      effect: l => ({ ja: `BOSS直接QUANTA ×${1 + l}`, en: `Direct Boss Quanta x${1 + l}` }),
       currency: "quanta", baseCost: 18, costMult: 3.5,
     },
     {

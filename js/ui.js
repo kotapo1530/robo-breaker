@@ -360,31 +360,54 @@ window.RB = window.RB || {};
     }
   }
 
+  let pendingConfirmAction = null;
+
+  function openConfirmModal(title, body, okLabel, onOk) {
+    pendingConfirmAction = onOk;
+    document.getElementById("cfm-title").textContent = title;
+    document.getElementById("cfm-body").textContent = body;
+    document.getElementById("btn-confirm-ok").textContent = okLabel;
+    document.getElementById("btn-confirm-cancel").textContent = window.RB.t("closeBtn");
+    document.getElementById("modal-confirm").classList.add("show");
+  }
+
+  function closeConfirmModal() {
+    pendingConfirmAction = null;
+    document.getElementById("modal-confirm").classList.remove("show");
+  }
+
   function executeQuantumReboot() {
     const RB = window.RB;
     const pending = RB.calcPendingQuanta();
     if (pending <= 0) return;
-    if (!confirm(RB.t("rebootConfirm", { n: RB.fmt(pending) }))) return;
+    openConfirmModal(
+      RB.t("rebootTitle"),
+      RB.t("rebootConfirm", { n: RB.fmt(pending) }),
+      RB.t("rebootReady", { n: RB.fmt(pending) }),
+      () => {
+        const gain = RB.calcPendingQuanta();
+        if (gain <= 0) return;
+        RB.state.quanta += gain;
+        RB.state.cycleQuanta += gain;
+        RB.state.reboots += 1;
+        const seedLv = RB.qlv("q_start_bits");
+        const bootLv = RB.alv("a_auto_tech");
+        const seedBits = seedLv * seedLv * 250;
+        const bootBits = bootLv * bootLv * 2000;
+        RB.state.bits = Math.max(seedBits, bootBits);
+        RB.state.cores = bootLv * 10;
+        RB.state.cycleBits = 0;
+        RB.state.levels = { root: 1 };
+        seenSets.tech.clear();
 
-    RB.state.quanta += pending;
-    RB.state.cycleQuanta += pending;
-    RB.state.reboots += 1;
-    const seedLv = RB.qlv("q_start_bits");
-    const bootLv = RB.alv("a_auto_tech");
-    const seedBits = seedLv * seedLv * 250;
-    const bootBits = bootLv * bootLv * 2000;
-    RB.state.bits = Math.max(seedBits, bootBits);
-    RB.state.cores = bootLv * 10;
-    RB.state.cycleBits = 0;
-    RB.state.levels = { root: 1 };
-    seenSets.tech.clear();
-
-    RB.saveState();
-    RB.Audio.reboot();
-    checkAchievements();
-    updateTopBar();
-    renderTree("quantum");
-    renderTree("tech");
+        RB.saveState();
+        RB.Audio.reboot();
+        checkAchievements();
+        updateTopBar();
+        renderTree("quantum");
+        renderTree("tech");
+      }
+    );
   }
 
   function renderAscendBox() {
@@ -406,31 +429,38 @@ window.RB = window.RB || {};
     const RB = window.RB;
     const pending = RB.calcPendingAstra();
     if (pending <= 0) return;
-    if (!confirm(RB.t("ascendConfirm", { n: RB.fmt(pending) }))) return;
+    openConfirmModal(
+      RB.t("ascendTitle"),
+      RB.t("ascendConfirm", { n: RB.fmt(pending) }),
+      RB.t("ascendReady", { n: RB.fmt(pending) }),
+      () => {
+        const gain = RB.calcPendingAstra();
+        if (gain <= 0) return;
+        RB.state.astra += gain;
+        RB.state.ascensions += 1;
 
-    RB.state.astra += pending;
-    RB.state.ascensions += 1;
+        const qKeepLv = RB.alv("a_quanta_keep");
+        const startQ = qKeepLv * qKeepLv * 15;
+        const bootLv = RB.alv("a_auto_tech");
+        RB.state.quanta = startQ;
+        RB.state.cycleQuanta = startQ;
+        RB.state.bits = bootLv * bootLv * 4000;
+        RB.state.cores = bootLv * 15;
+        RB.state.cycleBits = 0;
+        RB.state.levels = { root: 1 };
+        RB.state.qLevels = { q_root: 1 };
+        seenSets.tech.clear();
+        seenSets.quantum.clear();
 
-    const qKeepLv = RB.alv("a_quanta_keep");
-    const startQ = qKeepLv * qKeepLv * 15;
-    const bootLv = RB.alv("a_auto_tech");
-    RB.state.quanta = startQ;
-    RB.state.cycleQuanta = startQ;
-    RB.state.bits = bootLv * bootLv * 4000;
-    RB.state.cores = bootLv * 15;
-    RB.state.cycleBits = 0;
-    RB.state.levels = { root: 1 };
-    RB.state.qLevels = { q_root: 1 };
-    seenSets.tech.clear();
-    seenSets.quantum.clear();
-
-    RB.saveState();
-    RB.Audio.reboot();
-    checkAchievements();
-    updateTopBar();
-    renderTree("ascension");
-    renderTree("quantum");
-    renderTree("tech");
+        RB.saveState();
+        RB.Audio.reboot();
+        checkAchievements();
+        updateTopBar();
+        renderTree("ascension");
+        renderTree("quantum");
+        renderTree("tech");
+      }
+    );
   }
 
   function renderSectors() {
@@ -732,8 +762,10 @@ window.RB = window.RB || {};
 
     document.getElementById("pill-cores").classList.toggle("hidden", !(st.cores > 0 || RB.lv("core_unlock") > 0));
     const pendingQ = RB.calcPendingQuanta();
+    document.getElementById("ui-quanta").textContent = pendingQ > 0 ? `${RB.fmt(st.quanta)} (+${RB.fmt(pendingQ)})` : RB.fmt(st.quanta);
     document.getElementById("pill-quanta").classList.toggle("hidden", !(st.quanta > 0 || st.reboots > 0 || pendingQ > 0));
     const pendingA = RB.calcPendingAstra();
+    document.getElementById("ui-astra").textContent = pendingA > 0 ? `${RB.fmt(st.astra)} (+${RB.fmt(pendingA)})` : RB.fmt(st.astra);
     document.getElementById("pill-astra").classList.toggle("hidden", !(st.astra > 0 || st.ascensions > 0 || pendingA > 0));
 
     // タブバッジ＆転生パルス通知
@@ -963,6 +995,18 @@ window.RB = window.RB || {};
     });
     document.getElementById("btn-do-reboot").addEventListener("click", executeQuantumReboot);
     document.getElementById("btn-do-ascend").addEventListener("click", executeStellarAscension);
+    document.getElementById("btn-confirm-ok").addEventListener("click", () => {
+      const fn = pendingConfirmAction;
+      closeConfirmModal();
+      if (fn) fn();
+    });
+    document.getElementById("btn-confirm-cancel").addEventListener("click", closeConfirmModal);
+    document.getElementById("pill-quanta").addEventListener("click", () => {
+      if (currentScreen === "hub") switchTab("quantum");
+    });
+    document.getElementById("pill-astra").addEventListener("click", () => {
+      if (currentScreen === "hub") switchTab("ascension");
+    });
 
     document.getElementById("btn-center").addEventListener("click", () => {
       const k = (currentTab === "quantum" || currentTab === "ascension") ? currentTab : "tech";
