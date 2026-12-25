@@ -431,7 +431,7 @@ window.RB = window.RB || {};
       healer:     { r: 19, hp: 34.0, sh: 0,   color: "#38f294", bits: 28,  cores: 0, sides: 4 },
       phantom:    { r: 17, hp: 30.0, sh: 0,   color: "#a78bfa", bits: 32,  cores: 0, sides: 4 },
       juggernaut: { r: 30, hp: 110,  sh: 110, color: "#fb923c", bits: 85,  cores: 2, sides: 8 },
-      monolith:   { r: 34, hp: 95,   sh: 65,  color: "#38e8ff", bits: 95,  cores: 1, sides: 8 },
+      monolith:   { r: 34, hp: 95,   sh: 65,  color: "#ff8c38", bits: 95,  cores: 1, sides: 8 },
       fever:      { r: 21, hp: 26.0, sh: 0,   color: "#ff66e5", bits: 24,  cores: 0, sides: 5 },
       core:       { r: 20, hp: 42.0, sh: 0,   color: "#c45aff", bits: 12,  cores: 1, sides: 4 },
       boss: {
@@ -526,16 +526,16 @@ window.RB = window.RB || {};
       const targetLayers = Math.max(1, Math.ceil((node.hp / node.maxHp) * 3));
       if (targetLayers < node.armorLayers) {
         node.armorLayers = targetLayers;
-        addRing({ x: node.x, y: node.y, r: node.r * 0.9, maxR: node.r * 2.4, color: "#7df9ff", life: 0.85, sides: 8, lw: 2.0 });
+        addRing({ x: node.x, y: node.y, r: node.r * 0.9, maxR: node.r * 2.1, color: "#ff9b42", life: 0.78, sides: 8, lw: 1.9 });
         for (let k = 0; k < 6; k++) {
           const a = (Math.PI * 2 * k) / 6 + Math.random() * 0.3;
-          addParticle({ kind: "shard", x: node.x, y: node.y, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145, size: 6, rot: a, vrot: 10, sides: 4, color: "#7df9ff", life: 0.85 });
+          addParticle({ kind: "shard", x: node.x, y: node.y, vx: Math.cos(a) * 145, vy: Math.sin(a) * 145, size: 6, rot: a, vrot: 10, sides: 4, color: "#ff9b42", life: 0.85 });
         }
         const chunkBits = Math.max(2, Math.round(node.bits * 0.35 * s.valMult));
         if (run.gems.length < 160) {
           for (let g = 0; g < 3; g++) {
             const a = Math.random() * Math.PI * 2;
-            run.gems.push({ kind: "bits", x: node.x, y: node.y, px: node.x, py: node.y, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, val: chunkBits / 3, r: 5.2, color: "#7df9ff" });
+            run.gems.push({ kind: "bits", x: node.x, y: node.y, px: node.x, py: node.y, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, val: chunkBits / 3, r: 5.0, color: "#ffbe3b" });
           }
         } else {
           run.earnedBits += chunkBits;
@@ -577,24 +577,15 @@ window.RB = window.RB || {};
       life: 0.72,
     }, isCrit || node.type === "boss");
 
-    // 電撃チェイン（鋭いジグザグ稲妻アーク）
+    // 近接電撃スパーク（撃った敵のすぐ隣の敵1〜2体だけに短距離アーク、画面全体を勝手に処理しない！）
     if (allowChain && s.chainCount > 0) {
       const targets = run.nodes
-        .filter(n => n !== node && n.hp > 0 && Math.hypot(n.x - node.x, n.y - node.y) < 135)
+        .filter(n => n !== node && n.hp > 0 && Math.hypot(n.x - node.x, n.y - node.y) < 76)
         .sort((a, b) => Math.hypot(a.x - node.x, a.y - node.y) - Math.hypot(b.x - node.x, b.y - node.y))
-        .slice(0, s.chainCount);
+        .slice(0, Math.min(2, s.chainCount));
       for (const t of targets) {
-        addBeam({ kind: "arc", x1: node.x, y1: node.y, x2: t.x, y2: t.y, color: "#7df9ff", life: 0.9, width: 1.5 });
-        damageNode(t, amount * 0.55 * s.chainDmgMult, node.x, node.y, false, false);
-        if (s.forkChainLv > 0) {
-          const forks = run.nodes
-            .filter(f => f !== node && f !== t && f.hp > 0 && Math.hypot(f.x - t.x, f.y - t.y) < 120)
-            .slice(0, s.forkChainLv);
-          for (const fk of forks) {
-            addBeam({ kind: "arc", x1: t.x, y1: t.y, x2: fk.x, y2: fk.y, color: "#b3f7ff", life: 0.75, width: 1.2 });
-            damageNode(fk, amount * 0.28 * s.chainDmgMult, t.x, t.y, false, false);
-          }
-        }
+        addBeam({ kind: "arc", x1: node.x, y1: node.y, x2: t.x, y2: t.y, color: "#7df9ff", life: 0.8, width: 1.3 });
+        damageNode(t, amount * (0.35 + s.forkChainLv * 0.14) * s.chainDmgMult, node.x, node.y, false, false);
       }
     }
 
@@ -686,17 +677,7 @@ window.RB = window.RB || {};
       }
     }
 
-    // 連鎖ノヴァ誘爆
-    if (node.novaChain > 0) {
-      const nRad = (88 + s.novaSuperLv * 18) * s.blastScale;
-      addRing({ x: node.x, y: node.y, r: 10, maxR: nRad * 0.85, color: "#ff944d", life: 0.85, sides: 6, lw: 1.7 });
-      for (const o of run.nodes) {
-        if (o !== node && o.hp > 0 && Math.hypot(o.x - node.x, o.y - node.y) <= nRad + o.r) {
-          o.novaChain = Math.max(o.novaChain, node.novaChain - 1);
-          damageNode(o, 1.5 * s.atkMult * s.blastDmgMult, node.x, node.y, false, false);
-        }
-      }
-    }
+    // 連鎖ノヴァ誘爆は廃止（ロボットが直接当てた場所だけ割れるスッキリ仕様）
 
     // BOSS撃破処理：ヒットストップ＆規定数撃破で新セクター解放＆QUANTA/ASTRA直接ドロップ
     if (node.type === "boss") {
@@ -994,7 +975,7 @@ window.RB = window.RB || {};
                 r.charge = 0;
                 r.recoil = 1.4;
                 RB.Audio.shot("sniper");
-                const dmg = 6.8 * s.atkMult * dmgBuff * (1 + s.sniperPierce * 0.7);
+                const dmg = 6.8 * s.atkMult * dmgBuff * (1 + s.sniperPierce * 0.65) * (1 + s.railAftershockLv * 0.55);
                 const len = s.sniperPierce > 0 ? 540 : dist + 14;
                 const ex = r.x + Math.cos(aimAngle) * len;
                 const ey = r.y + Math.sin(aimAngle) * len;
@@ -1009,20 +990,6 @@ window.RB = window.RB || {};
                   }
                 } else {
                   damageNode(t, dmg, r.x, r.y);
-                }
-                if (s.railAftershockLv > 0) {
-                  const blasts = 2 + s.railAftershockLv * 2;
-                  for (let b = 1; b <= blasts; b++) {
-                    const frac = b / (blasts + 1);
-                    run.delayedBlasts.push({
-                      x: r.x + Math.cos(aimAngle) * len * frac,
-                      y: r.y + Math.sin(aimAngle) * len * frac,
-                      timer: b * 0.1,
-                      rad: 74 * s.blastScale,
-                      dmg: dmg * 0.55 * s.blastDmgMult,
-                      color: "#a3ff47",
-                    });
-                  }
                 }
                 r.target = null;
               }
@@ -1120,28 +1087,33 @@ window.RB = window.RB || {};
               }
             }
           } else if (r.role === "gravity") {
+            // 重装ガトリング機：変な渦巻き玉を廃止→連装ヘビーキャノンで敵を直接撃ち抜く！
             if (!mustRush) {
-              const ideal = 175;
+              const ideal = 165;
               const moveSpd = 86 * flightMult;
               const dir = dist > ideal + 25 ? 1 : dist < ideal - 35 ? -0.55 : 0;
               r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 3.8);
               r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 3.8);
             }
             if (dist < 420 && r.cd <= 0) {
-              r.cd = 4.1 / s.spdMult;
-              r.recoil = 1.2;
-              RB.Audio.shot("gravity");
-              addBeam({ kind: "arc", x1: r.x, y1: r.y, x2: t.x, y2: t.y, color: "#c49bff", life: 0.85, width: 1.6 });
-              if (run.wells.length < 5) {
-                run.wells.push({
-                  x: t.x, y: t.y, r: 190 * s.blastScale * s.gravityRadMult,
-                  dmg: 1.55 * s.atkMult * dmgBuff,
-                  tick: 0, life: 3.1 * s.gravityDurMult, maxLife: 3.1 * s.gravityDurMult,
-                  collapseLv: s.gravityCollapseLv,
+              r.cd = 1.65 / s.spdMult;
+              r.recoil = 1.25;
+              RB.Audio.shot("striker");
+              const shots = 3 + s.gravityCollapseLv * 2 + (s.gravityDurMult > 1.2 ? 2 : 0);
+              const gDmg = 2.6 * s.atkMult * dmgBuff * (1 + s.gravityCollapseLv * 0.45) * (s.gravityDurMult > 1.2 ? 1.55 : 1);
+              for (let k = 0; k < shots; k++) {
+                const spread = (k - (shots - 1) / 2) * 0.09;
+                const a = aimAngle + spread;
+                addProj({
+                  kind: "bolt",
+                  x: r.x + Math.cos(a) * 14, y: r.y + Math.sin(a) * 14,
+                  vx: Math.cos(a) * 520, vy: Math.sin(a) * 520,
+                  dmg: gDmg, color: "#d470ff", r: 3.4, life: 0.85,
                 });
               }
             }
           } else if (r.role === "nova") {
+            // プラズマ近接機：敵群に突撃して至近距離で直接プラズマ衝撃波！
             if (!mustRush) {
               const moveSpd = 135 * flightMult;
               r.vx += ((dx / dist) * moveSpd - r.vx) * Math.min(1, dt * 4.6);
@@ -1151,13 +1123,13 @@ window.RB = window.RB || {};
               r.cd = 2.45 / s.spdMult;
               r.recoil = 1.4;
               RB.Audio.shot("nova");
-              const rad = (122 + s.novaSuperLv * 18) * s.blastScale;
-              addRing({ x: r.x, y: r.y, r: 14, maxR: rad * 0.9, color: "#ff944d", life: 0.95, sides: 6, lw: 2.0 });
+              const rad = (112 + s.novaSuperLv * 18) * s.blastScale;
+              addRing({ x: r.x, y: r.y, r: 14, maxR: rad * 0.9, color: "#ff944d", life: 0.85, sides: 6, lw: 2.0 });
               if (RB.state.shake) run.shake = Math.min(3.2, Math.max(run.shake, 1.6));
+              const vDmg = 4.2 * s.atkMult * dmgBuff * (1 + s.novaSuperLv * 0.5) * s.blastDmgMult;
               for (const o of run.nodes) {
                 if (o.hp > 0 && Math.hypot(o.x - r.x, o.y - r.y) <= rad + o.r) {
-                  o.novaChain = Math.max(o.novaChain, 1 + s.novaSuperLv);
-                  damageNode(o, 3.8 * s.atkMult * dmgBuff * s.blastDmgMult, r.x, r.y, false, true);
+                  damageNode(o, vDmg, r.x, r.y, false, true);
                 }
               }
               r.target = null;
@@ -1383,36 +1355,21 @@ window.RB = window.RB || {};
       }
 
       if (s.cmdOrbitalLv > 0 && run.mouse.down) {
+        // 司令官ヘビーパルス：画面外からの謎爆撃を廃止→カーソルから射程内の敵へ直接ヘビーショット！
         run.cmdOrbitalTimer -= scaledDt;
         if (run.cmdOrbitalTimer <= 0) {
-          run.cmdOrbitalTimer = Math.max(0.35, (2.1 - s.cmdOrbitalLv * 0.32) * s.cmdOrbitalCdMult);
-          const strikes = [{ x: run.mouse.x, y: run.mouse.y }];
-          for (let ex = 0; ex < s.cmdApocLv; ex++) {
-            const ang = (Math.PI * 2 * ex) / Math.max(1, s.cmdApocLv) + run.clock;
-            strikes.push({
-              x: Math.max(40, Math.min(run.w - 40, run.mouse.x + Math.cos(ang) * 145)),
-              y: Math.max(40, Math.min(run.h - 40, run.mouse.y + Math.sin(ang) * 145)),
-            });
-          }
-          const orad = (135 + s.cmdOrbitalLv * 25) * s.blastScale * s.cmdOrbitalRadMult;
-          RB.Audio.shot("orbital");
-          if (RB.state.shake) run.shake = Math.min(3.8, Math.max(run.shake, 3.0));
-          for (const stPos of strikes) {
-            run.orbitals.push({ x: stPos.x, y: stPos.y, r: orad * 0.85, life: 0.42, maxLife: 0.42 });
-            addRing({ x: stPos.x, y: stPos.y, r: 16, maxR: orad * 0.85, color: "#7df9ff", life: 0.9, sides: 6, lw: 2.1 });
-            for (let sh = 0; sh < 8; sh++) {
-              const a = (Math.PI * 2 * sh) / 8 + Math.random() * 0.3;
-              const spd = 120 + Math.random() * 140;
-              addParticle({
-                kind: "shard", x: stPos.x, y: stPos.y,
-                vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-                size: 5.5, rot: a, vrot: 10, sides: 3, color: "#7df9ff", life: 0.72,
-              });
-            }
-            for (const o of run.nodes) {
-              if (o.hp > 0 && Math.hypot(o.x - stPos.x, o.y - stPos.y) <= orad + o.r) {
-                damageNode(o, s.cmdDamage * (3.8 + s.cmdOrbitalLv * 1.4) * s.blastDmgMult, stPos.x, stPos.y, false, true);
-              }
+          const targets = run.nodes
+            .filter(n => n.hp > 0 && Math.hypot(n.x - run.mouse.x, n.y - run.mouse.y) <= s.cmdRange * 1.45 + n.r)
+            .sort((a, b) => Math.hypot(a.x - run.mouse.x, a.y - run.mouse.y) - Math.hypot(b.x - run.mouse.x, b.y - run.mouse.y))
+            .slice(0, 1 + s.cmdApocLv);
+          if (targets.length > 0) {
+            run.cmdOrbitalTimer = Math.max(0.75, (2.2 - s.cmdOrbitalLv * 0.3) * s.cmdOrbitalCdMult);
+            RB.Audio.shot("sniper");
+            const pDmg = s.cmdDamage * (2.2 + s.cmdOrbitalLv * 0.6) * s.blastDmgMult;
+            for (const tg of targets) {
+              addBeam({ kind: "rail", x1: run.mouse.x, y1: run.mouse.y, x2: tg.x, y2: tg.y, color: "#7df9ff", life: 0.95, width: 2.2 });
+              addRing({ x: tg.x, y: tg.y, r: 8, maxR: 34, color: "#7df9ff", life: 0.72, sides: 6, lw: 1.6 });
+              damageNode(tg, pDmg, run.mouse.x, run.mouse.y, false, true);
             }
           }
         }
@@ -1861,11 +1818,7 @@ window.RB = window.RB || {};
       c2d.setLineDash([]);
     }
 
-    if (r.role === "sweeper") {
-      c2d.strokeStyle = "rgba(112, 200, 255, 0.2)";
-      c2d.lineWidth = 1.2;
-      c2d.beginPath(); c2d.arc(0, 0, 26 + Math.sin(r.bob) * 3, 0, Math.PI * 2); c2d.stroke();
-    }
+    // 回収ドローン（変な青い泡リングを廃止しスッキリ表示）
 
     if (r.buffed) {
       // 上品な極細シアン回転アーク（黄色ベタ輪とイナズマを廃止）
@@ -1912,21 +1865,23 @@ window.RB = window.RB || {};
       c2d.fillStyle = "#ff5e3a"; c2d.fillRect(-5, -13, 9, 5); c2d.fillRect(-5, 8, 9, 5);
       c2d.fillStyle = "#ffbe3b"; c2d.fillRect(3, -4, 4, 8);
     } else if (r.role === "sweeper") {
-      c2d.fillStyle = "#142a44"; c2d.strokeStyle = "#70c8ff"; c2d.lineWidth = 2;
-      c2d.beginPath(); c2d.arc(0, 0, 10, 0, Math.PI * 2); c2d.fill(); c2d.stroke();
-      c2d.fillStyle = "#ffffff";
-      c2d.beginPath(); c2d.arc(4, -3.5, 2, 0, Math.PI * 2); c2d.arc(4, 3.5, 2, 0, Math.PI * 2); c2d.fill();
+      // 回収ドローン：青い丸玉を廃止→シャープな菱形コレクター機！
+      c2d.fillStyle = "#142a44"; c2d.strokeStyle = "#70c8ff"; c2d.lineWidth = 1.8;
+      c2d.beginPath();
+      c2d.moveTo(10, 0); c2d.lineTo(0, -8); c2d.lineTo(-9, 0); c2d.lineTo(0, 8);
+      c2d.closePath(); c2d.fill(); c2d.stroke();
+      c2d.fillStyle = "#bfe8ff"; c2d.fillRect(1, -2, 4, 4);
     } else if (r.role === "carrier") {
       c2d.fillStyle = "#0e2b3d"; c2d.strokeStyle = "#5ceeff"; c2d.lineWidth = 2.4;
       c2d.beginPath(); c2d.roundRect(-16, -13, 30, 26, 6); c2d.fill(); c2d.stroke();
       c2d.fillStyle = "#b8f8ff"; c2d.fillRect(10, -7, 10, 4); c2d.fillRect(10, 3, 10, 4);
       c2d.fillStyle = "#00f0ff"; c2d.beginPath(); c2d.arc(0, 0, 5.5, 0, Math.PI * 2); c2d.fill();
     } else if (r.role === "gravity") {
-      c2d.fillStyle = "#1d0c2e"; c2d.strokeStyle = "#d470ff"; c2d.lineWidth = 2.4;
-      c2d.beginPath(); c2d.arc(0, 0, 13, 0, Math.PI * 2); c2d.fill(); c2d.stroke();
-      c2d.fillStyle = "#000000"; c2d.beginPath(); c2d.arc(0, 0, 6.5, 0, Math.PI * 2); c2d.fill();
-      c2d.strokeStyle = "#f2b8ff"; c2d.lineWidth = 1.6;
-      c2d.beginPath(); c2d.arc(0, 0, 8.5, 0, Math.PI * 1.4); c2d.stroke();
+      // 重装ガトリング機：丸玉を廃止→連装ヘビーキャノン搭載の無骨な重装メカ！
+      c2d.fillStyle = "#231238"; c2d.strokeStyle = "#d470ff"; c2d.lineWidth = 2.3;
+      c2d.beginPath(); c2d.roundRect(-12, -11, 22, 22, 4); c2d.fill(); c2d.stroke();
+      c2d.fillStyle = "#e9b8ff"; c2d.fillRect(9, -8, 10, 4); c2d.fillRect(9, 4, 10, 4);
+      c2d.fillStyle = "#d470ff"; c2d.fillRect(-3, -5, 6, 10);
     } else if (r.role === "nova") {
       c2d.fillStyle = "#3d180a"; c2d.strokeStyle = "#ff944d"; c2d.lineWidth = 2.4;
       drawPoly(0, 0, 14, 8, r.bob * 0.4); c2d.fill(); c2d.stroke();
@@ -2154,9 +2109,9 @@ window.RB = window.RB || {};
         c2d.strokeStyle = "#e6fff3"; c2d.lineWidth = 2.4;
         c2d.beginPath(); c2d.moveTo(n.x - 6, n.y); c2d.lineTo(n.x + 6, n.y); c2d.moveTo(n.x, n.y - 6); c2d.lineTo(n.x, n.y + 6); c2d.stroke();
       } else if (n.type === "monolith") {
-        // 多層装甲モノリス：残り装甲層数ぶんの八角フレームを描画！
+        // 多層装甲モノリス：敵だと一目でわかる赤橙アーマーの多層八角フレーム！
         for (let al = 1; al <= (n.armorLayers || 0); al++) {
-          c2d.strokeStyle = al === 3 ? "#9efaff" : al === 2 ? "#38e8ff" : "#00a8cc";
+          c2d.strokeStyle = al === 3 ? "#ffb86c" : al === 2 ? "#ff7a2e" : "#d94626";
           c2d.lineWidth = 1.8;
           drawPoly(n.x, n.y, rad + al * 4.5, 8, n.rot * (al % 2 === 0 ? -0.7 : 0.7));
           c2d.stroke();
