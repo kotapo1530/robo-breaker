@@ -19,7 +19,7 @@ window.RB = window.RB || {};
       id: 0, code: "SECTOR 01", bossReqNext: 1,
       name: { ja: "TRAINING GRID", en: "TRAINING GRID" },
       desc: { ja: "基本戦場。精鋭ロボと司令官操作で最初のBOSSを撃破し次へ進もう。", en: "Starter sector. Master your squad and defeat the first Sector Boss." },
-      hpMult: 1.0, rewardMult: 1, coreMult: 1, quantaDrop: 0, astraDrop: 0, mapBonus: 0,
+      hpMult: 1.5, rewardMult: 1, coreMult: 1, quantaDrop: 0, astraDrop: 0, mapBonus: 0,
       color: "#00e8ff", bg: "#050912", grid: "rgba(32, 62, 98, 0.22)",
       gimmicks: { shield: 0, juggernaut: 0, maxBoss: 1, megaTitan: false },
       tags: { ja: ["基本ノード", "ゴールド敵", "初級BOSS"], en: ["Standard Nodes", "Gold Nodes", "Sector Boss"] },
@@ -28,7 +28,7 @@ window.RB = window.RB || {};
       id: 1, code: "SECTOR 02", bossReqNext: 2,
       name: { ja: "ASTEROID VEIN", en: "ASTEROID VEIN" },
       desc: { ja: "小惑星鉱脈。硬い装甲を持つ「アーマー敵」が出現。火力とロボ編成を育てよう。", en: "Asteroid belt introducing tough Armored Nodes. Upgrade firepower and squad roles." },
-      hpMult: 3.0, rewardMult: 2.1, coreMult: 1.5, quantaDrop: 0, astraDrop: 0, mapBonus: 0.12,
+      hpMult: 4, rewardMult: 2.2, coreMult: 1.5, quantaDrop: 0, astraDrop: 0, mapBonus: 0.14,
       color: "#ffbe3b", bg: "#090806", grid: "rgba(92, 70, 28, 0.20)",
       gimmicks: { shield: 0.14, juggernaut: 0, maxBoss: 1, megaTitan: false },
       tags: { ja: ["報酬 ×2.1", "アーマー敵", "BOSS 2体撃破で次へ"], en: ["Loot x2.1", "Armored Nodes", "2 Boss Kills"] },
@@ -37,7 +37,7 @@ window.RB = window.RB || {};
       id: 2, code: "SECTOR 03", bossReqNext: 2,
       name: { ja: "IRON RIFT", en: "IRON RIFT" },
       desc: { ja: "重装甲宙域。外周シールドを持つ敵が増加！スナイパーと重装砲撃が活躍する。", en: "Heavy defense zone with Shielded Nodes. Snipers and Heavy Gunners shine here." },
-      hpMult: 9.0, rewardMult: 4.2, coreMult: 2.4, quantaDrop: 0, astraDrop: 0, mapBonus: 0.22,
+      hpMult: 10, rewardMult: 4.5, coreMult: 2.5, quantaDrop: 0, astraDrop: 0, mapBonus: 0.28,
       color: "#c45aff", bg: "#080612", grid: "rgba(82, 46, 118, 0.22)",
       gimmicks: { shield: 0.20, juggernaut: 0, maxBoss: 1, megaTitan: false },
       tags: { ja: ["報酬 ×4.2", "重シールド編隊", "手応えUP"], en: ["Loot x4.2", "Shield Formation", "Tougher Waves"] },
@@ -46,7 +46,7 @@ window.RB = window.RB || {};
       id: 3, code: "SECTOR 04", bossReqNext: 3,
       name: { ja: "REACTOR CORE", en: "REACTOR CORE" },
       desc: { ja: "炉心防衛線。ここから敵の耐久が本格化！BOSSからQUANTA抽出が始まり量子転生が本番に。", en: "Fortified core defense line. Prime zone for your first Quantum Reboots." },
-      hpMult: 28, rewardMult: 8.5, coreMult: 4, quantaDrop: 1, astraDrop: 0, mapBonus: 0.32,
+      hpMult: 26, rewardMult: 9.5, coreMult: 4, quantaDrop: 1, astraDrop: 0, mapBonus: 0.42,
       color: "#ff6b6b", bg: "#0e0607", grid: "rgba(116, 46, 52, 0.22)",
       gimmicks: { shield: 0.24, juggernaut: 0, maxBoss: 1, megaTitan: false },
       tags: { ja: ["報酬 ×8.5", "高耐久戦線", "BOSSクォンタ"], en: ["Loot x8.5", "Heavy Defense", "Boss Quanta"] },
@@ -55,7 +55,7 @@ window.RB = window.RB || {};
       id: 4, code: "SECTOR 05", bossReqNext: 3,
       name: { ja: "FORTRESS NEXUS", en: "FORTRESS NEXUS" },
       desc: { ja: "要塞中枢。ツインBOSSが出現する総力戦エリア！ロボット軍団の集中砲火で突破せよ。", en: "Fortress zone featuring Twin Boss encounters! Focus fire with your entire squad." },
-      hpMult: 75, rewardMult: 17, coreMult: 7, quantaDrop: 2, astraDrop: 0, mapBonus: 0.42,
+      hpMult: 68, rewardMult: 20, coreMult: 7, quantaDrop: 2, astraDrop: 0, mapBonus: 0.56,
       color: "#38f294", bg: "#040d0a", grid: "rgba(28, 96, 68, 0.22)",
       gimmicks: { shield: 0.26, juggernaut: 0, maxBoss: 2, megaTitan: false },
       tags: { ja: ["報酬 ×17", "ツインBOSS", "量子強化推奨"], en: ["Loot x17", "Twin Bosses", "Quantum Recommended"] },
@@ -64,7 +64,7 @@ window.RB = window.RB || {};
       id: 5, code: "SECTOR 06", bossReqNext: 3,
       name: { ja: "NEBULA FRONT", en: "NEBULA FRONT" },
       desc: { ja: "星雲前線。厚い装甲網を突破すれば、第2転生「星域アセンション」が解禁される！", en: "Deep nebula front line. Reaching here unlocks Tier-2 Stellar Ascension!" },
-      hpMult: 180, rewardMult: 35, coreMult: 12, quantaDrop: 4, astraDrop: 0, mapBonus: 0.52,
+      hpMult: 180, rewardMult: 42, coreMult: 12, quantaDrop: 4, astraDrop: 0, mapBonus: 0.70,
       color: "#ff5ec4", bg: "#0e050d", grid: "rgba(116, 38, 92, 0.22)",
       gimmicks: { shield: 0.28, juggernaut: 0.06, maxBoss: 2, megaTitan: false },
       tags: { ja: ["報酬 ×35", "重戦車ノード初登場", "アセンション解禁域"], en: ["Loot x35", "Heavy Tanks", "Ascension Gate"] },
@@ -73,7 +73,7 @@ window.RB = window.RB || {};
       id: 6, code: "SECTOR 07", bossReqNext: 4,
       name: { ja: "TITAN FOUNDRY", en: "TITAN FOUNDRY" },
       desc: { ja: "タイタン工廠。超硬装甲の「ジャガーノート重戦車」が出現！撃破で莫大なCORES＆BITS！", en: "Heavy forge housing armored Juggernaut tanks packed with massive CORES & BITS!" },
-      hpMult: 420, rewardMult: 72, coreMult: 20, quantaDrop: 8, astraDrop: 1, mapBonus: 0.62,
+      hpMult: 480, rewardMult: 90, coreMult: 20, quantaDrop: 8, astraDrop: 1, mapBonus: 0.84,
       color: "#eab308", bg: "#0e0a04", grid: "rgba(116, 86, 26, 0.22)",
       gimmicks: { shield: 0.28, juggernaut: 0.12, maxBoss: 2, megaTitan: false },
       tags: { ja: ["報酬 ×72", "重装甲ジャガーノート", "ASTRA抽出"], en: ["Loot x72", "Juggernauts", "Astra Drops"] },
@@ -82,7 +82,7 @@ window.RB = window.RB || {};
       id: 7, code: "SECTOR 08", bossReqNext: 4,
       name: { ja: "VOID SINGULARITY", en: "VOID SINGULARITY" },
       desc: { ja: "虚無特異点。極厚装甲の精鋭敵が待ち受ける高難度戦線。モジュール編成の腕が試される！", en: "Abyssal front with elite heavy nodes. Tailor your Commander Modules to break through." },
-      hpMult: 950, rewardMult: 148, coreMult: 35, quantaDrop: 15, astraDrop: 2, mapBonus: 0.72,
+      hpMult: 1300, rewardMult: 190, coreMult: 35, quantaDrop: 15, astraDrop: 2, mapBonus: 0.98,
       color: "#7dd3fc", bg: "#040812", grid: "rgba(42, 86, 136, 0.22)",
       gimmicks: { shield: 0.30, juggernaut: 0.15, maxBoss: 2, megaTitan: false },
       tags: { ja: ["報酬 ×148", "精鋭重装甲戦線", "BOSS ASTRA ×2"], en: ["Loot x148", "Elite Heavy Line", "Boss Astra x2"] },
@@ -91,7 +91,7 @@ window.RB = window.RB || {};
       id: 8, code: "SECTOR 09", bossReqNext: 4,
       name: { ja: "SOLAR CITADEL", en: "SOLAR CITADEL" },
       desc: { ja: "太陽要塞。決戦母艦 SOLAR DREADNOUGHT とMk.II艦隊で挑む最終前哨戦！", en: "Citadel defense line! Deploy your Solar Dreadnought and Mk.II fleet to break through." },
-      hpMult: 2100, rewardMult: 300, coreMult: 60, quantaDrop: 28, astraDrop: 4, mapBonus: 0.82,
+      hpMult: 3500, rewardMult: 400, coreMult: 60, quantaDrop: 28, astraDrop: 4, mapBonus: 1.12,
       color: "#facc15", bg: "#0d0a03", grid: "rgba(118, 96, 24, 0.22)",
       gimmicks: { shield: 0.32, juggernaut: 0.18, maxBoss: 2, megaTitan: false },
       tags: { ja: ["報酬 ×300", "要塞ツインBOSS", "最終前哨戦"], en: ["Loot x300", "Fortress Twin Boss", "Penultimate"] },
@@ -100,7 +100,7 @@ window.RB = window.RB || {};
       id: 9, code: "SECTOR 10", bossReqNext: 0,
       name: { ja: "OMEGA HORIZON", en: "OMEGA HORIZON" },
       desc: { ja: "最終決戦領域。超巨大オメガ・タイタンが君臨する終着点！撃破して『ETERNAL OMEGA』へ！", en: "The ultimate frontier guarded by Omega Titans. Conquer it to unlock ETERNAL OMEGA!" },
-      hpMult: 4500, rewardMult: 620, coreMult: 100, quantaDrop: 50, astraDrop: 8, mapBonus: 0.92,
+      hpMult: 9500, rewardMult: 850, coreMult: 100, quantaDrop: 50, astraDrop: 8, mapBonus: 1.25,
       color: "#ff2e88", bg: "#0f040a", grid: "rgba(128, 30, 78, 0.22)",
       gimmicks: { shield: 0.34, juggernaut: 0.20, maxBoss: 2, megaTitan: true },
       tags: { ja: ["報酬 ×620", "オメガ・タイタン", "最終領域"], en: ["Loot x620", "Omega Titan", "Final Frontier"] },
@@ -372,7 +372,7 @@ window.RB = window.RB || {};
       id: "cluster_pull", parent: "kill_time", gx: -2, gy: 2, max: 3, icon: "bolt", unique: true,
       name: { ja: "集中砲火プロトコル", en: "FOCUS FIRE" },
       desc: { ja: "ロボット部隊の照準協調を高め、全ロボットの直接射撃ダメージを底上げ！", en: "Coordinates robot targeting to increase all direct robot weapon damage." },
-      effect: l => l === 0 ? { ja: "未解放", en: "Locked" } : { ja: `ロボ直接火力 +${l * 10}%`, en: `Robot Direct DMG +${l * 10}%` },
+      effect: l => l === 0 ? { ja: "未解放", en: "Locked" } : { ja: `ロボ直接火力 +${l * 14}%`, en: `Robot Direct DMG +${l * 14}%` },
       currency: "bits", baseCost: 520, costMult: 3.6,
     },
     {
@@ -389,112 +389,112 @@ window.RB = window.RB || {};
       effect: l => l === 0 ? { ja: "未解放", en: "Locked" } : { ja: `発動中報酬さらに +${l * 20}%`, en: `Overdrive Loot +${l * 20}%` },
       currency: "bits", baseCost: 700, costMult: 3.8,
     },
-    // 上ルート：精鋭ロボット軍団（少数精鋭で1機1機の動きがハッキリ見える設計）
+    // 上ルート：精鋭ロボット軍団
     {
-      id: "striker_num", parent: "root", gx: 0, gy: -1, max: 2, icon: "striker", robo: true,
+      id: "striker_num", parent: "root", gx: 0, gy: -1, max: 3, icon: "striker", robo: true,
       name: { ja: "ストライカー増員", en: "STRIKER UNIT" },
-      desc: { ja: "自動で敵に近づき堅実に射撃する精鋭万能ロボットを増員。", en: "Deploys agile all-rounder Striker bots that chase and shoot nodes." },
+      desc: { ja: "自動で敵に近づき連射する精鋭万能ロボットを増員。", en: "Deploys agile all-rounder Striker bots that chase and rapid-fire nodes." },
       effect: l => ({ ja: `ストライカー: +${l}機`, en: `Strikers: +${l}` }),
-      currency: "bits", baseCost: 42, costMult: 4.5,
+      currency: "bits", baseCost: 35, costMult: 3.8,
     },
     {
       id: "sniper", parent: "striker_num", gx: -1, gy: -2, max: 2, icon: "sniper", robo: true,
       name: { ja: "スナイパー機", en: "SNIPER BOT" },
-      desc: { ja: "遠距離から狙いを定めて高威力レールガンを1発ずつ撃ち抜く精鋭狙撃ロボ。", en: "Long-range marksman bot firing crisp high-damage railgun shots." },
+      desc: { ja: "遠距離から狙いを定めて高威力レールガンを撃つ精鋭狙撃ロボ。", en: "Long-range marksman bot firing crisp high-damage railgun shots." },
       effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `スナイパー: ${l}機`, en: `Snipers: ${l}` },
-      currency: "bits", baseCost: 320, costMult: 5.5,
+      currency: "bits", baseCost: 280, costMult: 4.8,
     },
     {
       id: "missile", parent: "striker_num", gx: 0, gy: -2, max: 2, icon: "missile", robo: true,
       name: { ja: "ミサイル重装機", en: "MISSILE MECH" },
       desc: { ja: "追尾ミサイルを発射し、狙った敵へ確実に直撃させる重装ロボ。", en: "Heavy artillery mech firing curving homing missiles directly into targets." },
       effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `ミサイル機: ${l}機`, en: `Missile Mechs: ${l}` },
-      currency: "bits", baseCost: 540, costMult: 5.5,
+      currency: "bits", baseCost: 480, costMult: 5.0,
     },
     {
       id: "berserker", parent: "striker_num", gx: 1, gy: -2, max: 2, icon: "berserk", robo: true,
       name: { ja: "突撃バーサーカー", en: "BERSERKER BOT" },
       desc: { ja: "敵へブースター突撃して近接ブレードで一撃ずつ斬り裂く格闘ロボ。", en: "Fast melee bot that charges up to enemies and slices them cleanly." },
       effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `バーサーカー: ${l}機`, en: `Berserkers: ${l}` },
-      currency: "bits", baseCost: 380, costMult: 5.5,
+      currency: "bits", baseCost: 340, costMult: 4.8,
     },
     {
-      id: "sniper_pierce", parent: "sniper", gx: -1, gy: -3, max: 3, icon: "bolt", robo: true,
+      id: "sniper_pierce", parent: "sniper", gx: -1, gy: -3, max: 4, icon: "bolt", robo: true,
       name: { ja: "貫通レールガン", en: "PIERCING RAIL" },
-      desc: { ja: "スナイパーの射線が直線上の敵を貫通し、直撃威力が上昇する。", en: "Sniper rail shots pierce enemies in line with boosted direct damage." },
-      effect: l => l === 0 ? { ja: "未強化", en: "Base" } : { ja: `直線貫通＋威力 ×${(1 + l * 0.28).toFixed(2)}`, en: `Pierce + DMG x${(1 + l * 0.28).toFixed(2)}` },
-      currency: "bits", baseCost: 780, costMult: 3.6,
+      desc: { ja: "スナイパーの射線が直線上の敵を貫通し、直撃威力が跳ね上がる。", en: "Sniper rail shots pierce enemies in line with boosted direct damage." },
+      effect: l => l === 0 ? { ja: "未強化", en: "Base" } : { ja: `貫通＋威力 ×${(1 + l * 0.6).toFixed(1)}`, en: `Pierce + DMG x${(1 + l * 0.6).toFixed(1)}` },
+      currency: "bits", baseCost: 650, costMult: 3.5,
     },
     {
       id: "rail_aftershock", parent: "sniper_pierce", gx: -2, gy: -3, max: 3, icon: "explosion", unique: true,
       name: { ja: "徹甲レール弾頭", en: "AP RAIL CORE" },
-      desc: { ja: "スナイパーのレールガン直撃ダメージが上昇し、重装甲やBOSSを削り抜く！", en: "Boosts Sniper railgun direct hit power against heavy armor and bosses." },
-      effect: l => l === 0 ? { ja: "未解放", en: "Locked" } : { ja: `スナイパー直撃火力 ×${(1 + l * 0.26).toFixed(2)}`, en: `Sniper Direct DMG x${(1 + l * 0.26).toFixed(2)}` },
-      currency: "bits", baseCost: 1100, costMult: 3.8,
+      desc: { ja: "スナイパーのレールガン直撃ダメージが大幅に増加し、重装甲を一撃で貫く！", en: "Boosts Sniper railgun direct hit power dramatically against heavy armor and bosses." },
+      effect: l => l === 0 ? { ja: "未解放", en: "Locked" } : { ja: `スナイパー直撃火力 ×${(1 + l * 0.55).toFixed(2)}`, en: `Sniper Direct DMG x${(1 + l * 0.55).toFixed(2)}` },
+      currency: "bits", baseCost: 520, costMult: 4.0,
     },
     {
-      id: "missile_salvo", parent: "missile", gx: 0, gy: -3, max: 2, icon: "flame", robo: true,
-      name: { ja: "連装射撃プロトコル", en: "TWIN SALVO" },
-      desc: { ja: "ストライカーの同時弾数とミサイル機の同時発射数を+1発ずつ増やす。", en: "Adds +1 bolt for Strikers and +1 homing missile per volley." },
-      effect: l => l === 0 ? { ja: "通常射撃", en: "Base" } : { ja: `ストライカー+${l}弾 / ミサイル+${l}発`, en: `+${l} Bolt / +${l} Missile` },
-      currency: "bits", baseCost: 1200, costMult: 4.5,
+      id: "missile_salvo", parent: "missile", gx: 0, gy: -3, max: 4, icon: "flame", robo: true,
+      name: { ja: "一斉弾幕プロトコル", en: "SALVO PROTOCOL" },
+      desc: { ja: "ストライカーとミサイル機の同時発射数が増え、火力が一気に上がる！", en: "Adds extra homing missiles per volley and multi-shot for Strikers." },
+      effect: l => l === 0 ? { ja: "通常射撃", en: "Base" } : { ja: `ミサイル+${l}発 / ストライカー+${l}弾`, en: `+${l} Missiles / +${l} Bolts` },
+      currency: "bits", baseCost: 850, costMult: 3.6,
     },
     {
-      id: "berserk_aura", parent: "berserker", gx: 1, gy: -3, max: 3, icon: "berserk", robo: true,
+      id: "berserk_aura", parent: "berserker", gx: 1, gy: -3, max: 4, icon: "berserk", robo: true,
       name: { ja: "高出力ブレード", en: "HEAVY BLADE" },
       desc: { ja: "バーサーカーの近接ブレード直撃威力を大きく高める！", en: "Boosts Berserker direct melee blade damage significantly." },
-      effect: l => l === 0 ? { ja: "未解放", en: "Locked" } : { ja: `近接斬撃火力 ×${(1 + l * 0.28).toFixed(2)}`, en: `Melee DMG x${(1 + l * 0.28).toFixed(2)}` },
-      currency: "bits", baseCost: 820, costMult: 3.6,
+      effect: l => l === 0 ? { ja: "未解放", en: "Locked" } : { ja: `近接斬撃火力 ×${(1 + l * 0.55).toFixed(2)}`, en: `Melee DMG x${(1 + l * 0.55).toFixed(2)}` },
+      currency: "bits", baseCost: 680, costMult: 3.5,
     },
     {
       id: "warp_blade", parent: "berserk_aura", gx: 2, gy: -3, max: 3, icon: "warp", unique: true,
       name: { ja: "突撃スラスター強化", en: "ASSAULT THRUSTER" },
       desc: { ja: "バーサーカーの突撃速度と斬撃火力を強化し、次の敵へ素早く切り込む！", en: "Boosts Berserker dash speed and direct slash power." },
-      effect: l => l === 0 ? { ja: "未解放", en: "Locked" } : { ja: `突撃速度+${l * 12}% / 火力×${(1 + l * 0.24).toFixed(2)}`, en: `Dash +${l * 12}% / DMG x${(1 + l * 0.24).toFixed(2)}` },
-      currency: "bits", baseCost: 1150, costMult: 3.8,
+      effect: l => l === 0 ? { ja: "未解放", en: "Locked" } : { ja: `突撃速度+${l * 15}% / 火力×${(1 + l * 0.45).toFixed(2)}`, en: `Dash +${l * 15}% / DMG x${(1 + l * 0.45).toFixed(2)}` },
+      currency: "bits", baseCost: 540, costMult: 4.0,
     },
     // 上位3機体＋合体タイタン（全機が純粋な直接射撃メカ！）
     {
-      id: "carrier_robo", parent: "sniper_pierce", gx: -1, gy: -4, max: 1, icon: "carrier", robo: true,
+      id: "carrier_robo", parent: "sniper_pierce", gx: -1, gy: -4, max: 2, icon: "carrier", robo: true,
       name: { ja: "パルス巡洋機", en: "PULSE CRUISER" },
-      desc: { ja: "高威力の貫通プラズマ弾を2連射で敵群へ撃ち込む精鋭中距離メカ！", en: "Mid-range cruiser firing twin piercing plasma bolts cleanly through targets!" },
-      effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `パルス巡洋機: ${l}機 配備中`, en: `Pulse Cruiser: ${l}` },
-      currency: "bits", baseCost: 3400, costMult: 1,
+      desc: { ja: "高威力の貫通プラズマ弾を連射で敵群へ撃ち込む精鋭中距離メカ！", en: "Mid-range cruiser firing piercing plasma bolts cleanly through targets!" },
+      effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `パルス巡洋機: ${l}隻`, en: `Pulse Cruisers: ${l}` },
+      currency: "bits", baseCost: 2400, costMult: 3.2,
     },
     {
       id: "carrier_twin", parent: "carrier_robo", gx: -1, gy: -5, max: 2, icon: "carrier", unique: true,
       name: { ja: "ツインパルス強化", en: "DUAL PULSE CORE" },
-      desc: { ja: "パルス巡洋機の射撃弾数+1と直撃威力をさらに高める！", en: "Adds +1 plasma bolt and increases Pulse Cruiser direct damage." },
-      effect: l => l === 0 ? { ja: "2連射", en: "2 Bolts" } : { ja: `弾数 +${l}発 / 火力×${(1 + l * 0.30).toFixed(2)}`, en: `+${l} Bolt / DMG x${(1 + l * 0.30).toFixed(2)}` },
-      currency: "both", baseCost: { bits: 24000, cores: 18 }, costMult: 2.8,
+      desc: { ja: "パルス巡洋機の射撃弾数と直撃威力を大幅に高める！", en: "Adds extra plasma bolts and increases Pulse Cruiser direct damage." },
+      effect: l => l === 0 ? { ja: "3連射", en: "3 Bolts" } : { ja: `弾数 +${l}発 / 火力×${(1 + l * 0.45).toFixed(2)}`, en: `+${l} Bolt / DMG x${(1 + l * 0.45).toFixed(2)}` },
+      currency: "both", baseCost: { bits: 22000, cores: 18 }, costMult: 2.8,
     },
     {
-      id: "gravity_robo", parent: "missile_salvo", gx: 0, gy: -4, max: 1, icon: "gravity", robo: true,
+      id: "gravity_robo", parent: "missile_salvo", gx: 0, gy: -4, max: 2, icon: "gravity", robo: true,
       name: { ja: "重装ガトリング機", en: "HEAVY GUNNER" },
       desc: { ja: "連装ヘビーキャノンで硬い装甲敵やBOSSを直接撃ち抜く重装甲ガンシップ！", en: "Armored gunship firing heavy armor-piercing cannon volleys directly at targets!" },
-      effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `重装ガトリング機: ${l}機 配備中`, en: `Heavy Gunner: ${l}` },
-      currency: "bits", baseCost: 4200, costMult: 1,
+      effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `重装ガトリング機: ${l}機`, en: `Heavy Gunners: ${l}` },
+      currency: "bits", baseCost: 3200, costMult: 3.2,
     },
     {
       id: "gravity_collapse", parent: "gravity_robo", gx: 0, gy: -5, max: 2, icon: "gravity", unique: true,
       name: { ja: "重装ツインバレル", en: "TWIN BARREL" },
       desc: { ja: "重装ガトリング機の同時発射数と直撃威力をさらに強化！", en: "Upgrades Heavy Gunner volleys with extra heavy shells and higher impact!" },
-      effect: l => l === 0 ? { ja: "2連射", en: "2-Shot Burst" } : { ja: `弾数 +${l}発 / 火力×${(1 + l * 0.32).toFixed(2)}`, en: `+${l} Shell / DMG x${(1 + l * 0.32).toFixed(2)}` },
+      effect: l => l === 0 ? { ja: "3連射", en: "3-Shot Burst" } : { ja: `弾数 +${l}発 / 火力×${(1 + l * 0.45).toFixed(2)}`, en: `+${l} Shell / DMG x${(1 + l * 0.45).toFixed(2)}` },
       currency: "both", baseCost: { bits: 28000, cores: 20 }, costMult: 2.8,
     },
     {
-      id: "nova_robo", parent: "berserk_aura", gx: 1, gy: -4, max: 1, icon: "striker", robo: true,
+      id: "nova_robo", parent: "berserk_aura", gx: 1, gy: -4, max: 2, icon: "striker", robo: true,
       name: { ja: "ツインキャノン重装機", en: "ASSAULT MECH" },
-      desc: { ja: "近中距離まで踏み込み、連装ヘビーブラスターで1体ずつ確実に撃ち抜く前衛重ロボ！", en: "Heavy frontline mech advancing to fire dual heavy blasters directly into targets!" },
-      effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `ツインキャノン重装機: ${l}機 配備中`, en: `Assault Mech: ${l}` },
-      currency: "bits", baseCost: 3800, costMult: 1,
+      desc: { ja: "近中距離まで踏み込み、連装ヘビーブラスターで敵を直接撃ち抜く前衛重ロボ！", en: "Heavy frontline mech advancing to fire dual heavy blasters directly into targets!" },
+      effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `ツインキャノン重装機: ${l}機`, en: `Assault Mechs: ${l}` },
+      currency: "bits", baseCost: 2800, costMult: 3.2,
     },
     {
       id: "nova_super", parent: "nova_robo", gx: 1, gy: -5, max: 2, icon: "bolt", unique: true,
       name: { ja: "高圧ツイン砲身", en: "HEAVY TWIN CANNON" },
-      desc: { ja: "ツインキャノン重装機の直撃火力と連射精度を大きく引き上げる！", en: "Boosts Assault Mech direct twin-cannon impact and extra shot power!" },
-      effect: l => l === 0 ? { ja: "通常砲身", en: "Standard" } : { ja: `直撃火力 ×${(1 + l * 0.35).toFixed(2)} / +${l}弾`, en: `Direct DMG x${(1 + l * 0.35).toFixed(2)} / +${l} Shot` },
-      currency: "both", baseCost: { bits: 26000, cores: 18 }, costMult: 2.8,
+      desc: { ja: "ツインキャノン重装機の直撃火力と連射弾数を大きく引き上げる！", en: "Boosts Assault Mech direct twin-cannon impact and extra shot power!" },
+      effect: l => l === 0 ? { ja: "通常砲身", en: "Standard" } : { ja: `直撃火力 ×${(1 + l * 0.5).toFixed(1)} / +${l}弾`, en: `Direct DMG x${(1 + l * 0.5).toFixed(1)} / +${l} Shot` },
+      currency: "both", baseCost: { bits: 24000, cores: 18 }, costMult: 2.8,
     },
     {
       id: "titan_mech", parent: "gravity_collapse", gx: 0, gy: -6, max: 1, icon: "titan", robo: true, unique: true,
@@ -508,15 +508,15 @@ window.RB = window.RB || {};
       id: "val", parent: "root", gx: 1, gy: 0, max: 8, icon: "diamond",
       name: { ja: "資源精製", en: "BIT REFINERY" },
       desc: { ja: "敵を破壊したときの基本BITSドロップ価値を高める。", en: "Increases base BITS value dropped by destroyed nodes." },
-      effect: l => ({ ja: `ドロップ価値 ×${(1 + l * 0.12).toFixed(2)}`, en: `Loot Value x${(1 + l * 0.12).toFixed(2)}` }),
-      currency: "bits", baseCost: 28, costMult: 2.35,
+      effect: l => ({ ja: `ドロップ価値 ×${(1 + l * 0.15).toFixed(2)}`, en: `Loot Value x${(1 + l * 0.15).toFixed(2)}` }),
+      currency: "bits", baseCost: 22, costMult: 2.2,
     },
     {
-      id: "sweeper", parent: "val", gx: 2, gy: -1, max: 2, icon: "sweeper", robo: true,
+      id: "sweeper", parent: "val", gx: 2, gy: -1, max: 3, icon: "sweeper", robo: true,
       name: { ja: "回収ドローン", en: "SWEEPER DRONE" },
       desc: { ja: "飛び散った資源の粒を丁寧に回収して回る小型ドローン機。", en: "Sleek collector drones that gather dropped resources cleanly." },
       effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `回収ドローン: ${l}機`, en: `Sweepers: ${l}` },
-      currency: "bits", baseCost: 130, costMult: 4.5,
+      currency: "bits", baseCost: 110, costMult: 4.0,
     },
     {
       id: "sweeper_mag", parent: "sweeper", gx: 3, gy: -1, max: 4, icon: "magnet",
@@ -592,9 +592,9 @@ window.RB = window.RB || {};
     {
       id: "robo_atk", parent: "time", gx: -2, gy: -1, max: 8, icon: "wrench",
       name: { ja: "全機体 武装強化", en: "SQUAD FIREPOWER" },
-      desc: { ja: "すべてのロボットと司令官の攻撃力を堅実に底上げする。", en: "Steadily boosts attack damage for all robots and your Commander." },
-      effect: l => ({ ja: `攻撃力 ×${(1 + l * 0.10).toFixed(2)}`, en: `Damage x${(1 + l * 0.10).toFixed(2)}` }),
-      currency: "bits", baseCost: 48, costMult: 2.35,
+      desc: { ja: "すべてのロボットと司令官の攻撃力を底上げする。", en: "Boosts attack damage for all robots and your Commander." },
+      effect: l => ({ ja: `攻撃力 ×${(1 + l * 0.14).toFixed(2)}`, en: `Damage x${(1 + l * 0.14).toFixed(2)}` }),
+      currency: "bits", baseCost: 55, costMult: 2.25,
     },
     {
       id: "armor_pierce", parent: "robo_atk", gx: -3, gy: -1, max: 5, icon: "shield",
@@ -611,11 +611,11 @@ window.RB = window.RB || {};
       currency: "both", baseCost: { bits: 7500, cores: 7 }, costMult: 2.5,
     },
     {
-      id: "robo_spd", parent: "time", gx: -2, gy: 0, max: 5, icon: "speed",
+      id: "robo_spd", parent: "time", gx: -2, gy: 0, max: 6, icon: "speed",
       name: { ja: "ブースター強化", en: "TURBO THRUSTERS" },
-      desc: { ja: "全ロボットの巡航速度と射撃テンポを滑らかに引き上げる。", en: "Smoothly improves cruising speed and attack cadence across your squad." },
-      effect: l => ({ ja: `射撃＆機動力 +${l * 8}%`, en: `Fire & Move +${l * 8}%` }),
-      currency: "bits", baseCost: 85, costMult: 2.8,
+      desc: { ja: "全ロボットの巡航速度と射撃テンポを引き上げる。", en: "Smoothly improves cruising speed and attack cadence across your squad." },
+      effect: l => ({ ja: `射撃＆機動力 +${l * 10}%`, en: `Fire & Move +${l * 10}%` }),
+      currency: "bits", baseCost: 75, costMult: 2.75,
     },
     {
       id: "hyper_ai", parent: "robo_spd", gx: -3, gy: 0, max: 4, icon: "brain",
@@ -675,25 +675,25 @@ window.RB = window.RB || {};
       currency: "bits", baseCost: 900, costMult: 1,
     },
     {
-      id: "core_atk", parent: "core_unlock", gx: -1, gy: 2, max: 6, icon: "reactor",
+      id: "core_atk", parent: "core_unlock", gx: -1, gy: 2, max: 8, icon: "reactor",
       name: { ja: "量子リアクター", en: "CORE REACTOR" },
-      desc: { ja: "CORESを使い、全部隊と司令官の攻撃力を着実に引き上げる。", en: "Steadily multiplies all squad and Commander damage." },
-      effect: l => ({ ja: `通常層ダメージ +${l * 14}%`, en: `Tech DMG +${l * 14}%` }),
-      currency: "cores", baseCost: 8, costMult: 2.4,
+      desc: { ja: "CORESを使い、全部隊と司令官の攻撃力を乗算で引き上げる。", en: "Multiplies all squad and Commander damage." },
+      effect: l => ({ ja: `全ダメージ ×${Math.pow(1.14, l).toFixed(2)}`, en: `Total DMG x${Math.pow(1.14, l).toFixed(2)}` }),
+      currency: "cores", baseCost: 6, costMult: 2.3,
     },
     {
       id: "core_crit_dmg", parent: "core_atk", gx: -1, gy: 3, max: 5, icon: "bolt",
       name: { ja: "クリティカル精密炉", en: "CRIT AMPLIFIER" },
       desc: { ja: "クリティカル発生時の直撃ダメージ倍率を引き上げる。", en: "Increases critical hit damage multiplier." },
-      effect: l => ({ ja: `クリ倍率 ×${(1.6 + l * 0.15).toFixed(2)}`, en: `Crit Multiplier x${(1.6 + l * 0.15).toFixed(2)}` }),
-      currency: "cores", baseCost: 14, costMult: 2.4,
+      effect: l => ({ ja: `クリ倍率 ×${(2.0 + l * 0.35).toFixed(2)}`, en: `Crit Multiplier x${(2.0 + l * 0.35).toFixed(2)}` }),
+      currency: "cores", baseCost: 14, costMult: 2.3,
     },
     {
-      id: "core_val", parent: "core_unlock", gx: 1, gy: 2, max: 6, icon: "diamond",
+      id: "core_val", parent: "core_unlock", gx: 1, gy: 2, max: 8, icon: "diamond",
       name: { ja: "軌道精錬所", en: "ORBITAL REFINERY" },
-      desc: { ja: "CORESを使い、獲得するBITSを着実に増やす。", en: "Steadily multiplies all BITS income." },
-      effect: l => ({ ja: `通常層BITS +${l * 18}%`, en: `Tech BITS +${l * 18}%` }),
-      currency: "cores", baseCost: 8, costMult: 2.4,
+      desc: { ja: "CORESを使い、獲得するBITSを乗算で増やす。", en: "Multiplies all BITS income." },
+      effect: l => ({ ja: `獲得BITS ×${Math.pow(1.15, l).toFixed(2)}`, en: `BITS Gain x${Math.pow(1.15, l).toFixed(2)}` }),
+      currency: "cores", baseCost: 6, costMult: 2.3,
     },
     {
       id: "core_drop_rate", parent: "core_val", gx: 1, gy: 3, max: 5, icon: "core",
@@ -724,11 +724,11 @@ window.RB = window.RB || {};
       currency: "cores", baseCost: 35, costMult: 2.4,
     },
     {
-      id: "omega_protocol", parent: "sector_amplifier", gx: 0, gy: 5, max: 4, icon: "crown",
+      id: "omega_protocol", parent: "sector_amplifier", gx: 0, gy: 5, max: 6, icon: "crown",
       name: { ja: "オメガ・プロトコル", en: "OMEGA PROTOCOL" },
-      desc: { ja: "通常技術ツリーの極致。全火力×1.12＆全報酬×1.12の堅実な強化！", en: "Pinnacle of standard tech: multiplies both damage and loot by 1.12x per level." },
-      effect: l => ({ ja: `通常層火力＆報酬 +${l * 18}%`, en: `Tech DMG & Loot +${l * 18}%` }),
-      currency: "both", baseCost: { bits: 80000, cores: 80 }, costMult: 2.4,
+      desc: { ja: "通常技術ツリーの極致。全火力×1.18＆全報酬×1.18の乗算強化！", en: "Pinnacle of standard tech: multiplies both damage and loot by 1.18x per level." },
+      effect: l => ({ ja: `全火力＆全報酬 ×${Math.pow(1.18, l).toFixed(2)}`, en: `DMG & Loot x${Math.pow(1.18, l).toFixed(2)}` }),
+      currency: "both", baseCost: { bits: 80000, cores: 80 }, costMult: 2.2,
     },
   ];
 
@@ -796,7 +796,7 @@ window.RB = window.RB || {};
       id: "q_bits_mult", parent: "q_root", gx: 1, gy: 0, max: 10, icon: "diamond",
       name: { ja: "量子精製炉", en: "QUANTUM MINT" },
       desc: { ja: "全セクターでの獲得BITSを永続で乗算倍増させる！", en: "Permanently multiplies all BITS gained across every sector." },
-      effect: l => ({ ja: `量子層BITS +${l * 18}%`, en: `Quantum BITS +${l * 18}%` }),
+      effect: l => ({ ja: `永続BITS ×${Math.pow(1.16, l).toFixed(2)}`, en: `Permanent BITS x${Math.pow(1.16, l).toFixed(2)}` }),
       currency: "quanta", baseCost: 2, costMult: 2.2,
     },
     {
@@ -831,7 +831,7 @@ window.RB = window.RB || {};
       id: "q_atk_mult", parent: "q_root", gx: -1, gy: 0, max: 10, icon: "reactor",
       name: { ja: "量子出力アンプ", en: "QUANTUM POWER" },
       desc: { ja: "全ロボットと司令官の攻撃力を永続で乗算倍増させる！", en: "Permanently multiplies all damage across every run." },
-      effect: l => ({ ja: `量子層ダメージ +${l * 18}%`, en: `Quantum DMG +${l * 18}%` }),
+      effect: l => ({ ja: `永続ダメージ ×${Math.pow(1.16, l).toFixed(2)}`, en: `Permanent DMG x${Math.pow(1.16, l).toFixed(2)}` }),
       currency: "quanta", baseCost: 2, costMult: 2.2,
     },
     {
@@ -887,7 +887,7 @@ window.RB = window.RB || {};
       id: "q_singularity", parent: "q_cmd_god", gx: 0, gy: 2, max: 5, icon: "quanta",
       name: { ja: "特異点オーバーロード", en: "SINGULARITY CORE" },
       desc: { ja: "全セクターの報酬と全火力を同時に×1.22倍する究極量子コア！", en: "Multiplies both total damage and total loot by 1.22x per level!" },
-      effect: l => ({ ja: `量子層火力＆報酬 +${l * 25}%`, en: `Quantum DMG & Loot +${l * 25}%` }),
+      effect: l => ({ ja: `全火力＆全報酬 ×${Math.pow(1.22, l).toFixed(2)}`, en: `DMG & Loot x${Math.pow(1.22, l).toFixed(2)}` }),
       currency: "quanta", baseCost: 25, costMult: 2.6,
     },
     {
@@ -901,7 +901,7 @@ window.RB = window.RB || {};
       id: "q_infinite_q", parent: "q_astra_gate", gx: 0, gy: 4, max: 10, icon: "infinity",
       name: { ja: "量子オーバーフロー", en: "QUANTUM OVERFLOW" },
       desc: { ja: "余剰QUANTAを注ぎ込み、全火力×1.15＆全報酬×1.15をさらに積む！", en: "Channel excess QUANTA for 1.15x damage & loot per level!" },
-      effect: l => ({ ja: `量子層火力＆報酬 +${l * 18}%`, en: `Quantum Bonus +${l * 18}%` }),
+      effect: l => ({ ja: `量子倍率 ×${Math.pow(1.15, l).toFixed(2)}`, en: `Overflow Mult x${Math.pow(1.15, l).toFixed(2)}` }),
       currency: "quanta", baseCost: 240, costMult: 2.2,
     },
   ];
@@ -922,7 +922,7 @@ window.RB = window.RB || {};
       id: "a_mk2", parent: "a_root", gx: 0, gy: -1, max: 4, icon: "striker",
       name: { ja: "全ロボ Mk.II 進化", en: "FLEET MK.II EVO" },
       desc: { ja: "全ロボットのフレームを星域合金へ刷新！基礎火力×1.30倍＆機体が強化！", en: "Reforges every robot to Mk.II+ alloy: 1.30x base damage per rank!" },
-      effect: l => ({ ja: `星域層火力 +${l * 35}%`, en: `Stellar DMG +${l * 35}%` }),
+      effect: l => ({ ja: `全ロボフレーム火力 ×${Math.pow(1.3, l).toFixed(2)}`, en: `Fleet Frame DMG x${Math.pow(1.3, l).toFixed(2)}` }),
       currency: "astra", baseCost: 2, costMult: 2.6,
     },
     {
@@ -950,7 +950,7 @@ window.RB = window.RB || {};
       id: "a_god_fleet", parent: "a_dreadnought", gx: 0, gy: -3, max: 3, icon: "crown", unique: true,
       name: { ja: "星間無敵艦隊", en: "CELESTIAL ARMADA" },
       desc: { ja: "全部隊の攻撃速度+18%・クリ率+10%・全ダメージ×1.25の星間艦隊ドクトリン！", en: "+18% attack speed, +10% crit chance, and 1.25x damage for the entire armada!" },
-      effect: l => ({ ja: `速度+${l * 10}% / クリ+${l * 8}% / 星域火力+${l * 35}%`, en: `Spd +${l * 10}% / Crit +${l * 8}% / DMG +${l * 35}%` }),
+      effect: l => ({ ja: `速度+${l * 15}% / クリ+${l * 10}% / 火力×${Math.pow(1.25, l).toFixed(2)}`, en: `Spd +${l * 15}% / Crit +${l * 10}% / x${Math.pow(1.25, l).toFixed(2)}` }),
       currency: "astra", baseCost: 30, costMult: 2.8,
     },
     // 右：ASTRA/QUANTA/BITS 指数経済
@@ -958,7 +958,7 @@ window.RB = window.RB || {};
       id: "a_loot_exp", parent: "a_root", gx: 1, gy: 0, max: 6, icon: "diamond",
       name: { ja: "星域精錬マトリクス", en: "STELLAR MINT" },
       desc: { ja: "全セクターでの獲得BITSを星域倍率（×1.28/Lv）で引き上げる！", en: "Multiplies all BITS earned by 1.28x per level!" },
-      effect: l => ({ ja: `星域層BITS +${l * 30}%`, en: `Stellar BITS +${l * 30}%` }),
+      effect: l => ({ ja: `星域BITS ×${Math.pow(1.28, l).toFixed(2)}`, en: `Stellar BITS x${Math.pow(1.28, l).toFixed(2)}` }),
       currency: "astra", baseCost: 1, costMult: 2.4,
     },
     {
@@ -987,14 +987,14 @@ window.RB = window.RB || {};
       id: "a_dmg_exp", parent: "a_root", gx: -1, gy: 0, max: 6, icon: "reactor",
       name: { ja: "恒星炉心出力", en: "SOLAR REACTOR" },
       desc: { ja: "全ロボットと司令官の攻撃力を星域倍率（×1.28/Lv）で引き上げる！", en: "Multiplies all damage by 1.28x per level!" },
-      effect: l => ({ ja: `星域層ダメージ +${l * 30}%`, en: `Stellar DMG +${l * 30}%` }),
+      effect: l => ({ ja: `星域ダメージ ×${Math.pow(1.28, l).toFixed(2)}`, en: `Stellar DMG x${Math.pow(1.28, l).toFixed(2)}` }),
       currency: "astra", baseCost: 1, costMult: 2.4,
     },
     {
       id: "a_boss_slayer", parent: "a_dmg_exp", gx: -2, gy: -1, max: 4, icon: "boss",
       name: { ja: "タイタン処刑プロトコル", en: "TITAN EXECUTIONER" },
       desc: { ja: "BOSS・ジャガーノート・シールドへの特攻ダメージを×1.28/Lvで強化！", en: "Multiplies damage against Bosses, Juggernauts & Shields by 1.28x per level!" },
-      effect: l => ({ ja: `対BOSS＆重装甲 +${l * 20}%`, en: `vs Boss/Armor +${l * 20}%` }),
+      effect: l => ({ ja: `対BOSS＆重装甲さらに ×${Math.pow(1.28, l).toFixed(2)}`, en: `vs Boss/Armor x${Math.pow(1.28, l).toFixed(2)}` }),
       currency: "astra", baseCost: 5, costMult: 2.6,
     },
     {
@@ -1045,7 +1045,7 @@ window.RB = window.RB || {};
       id: "a_beyond", parent: "a_eternal_omega", gx: 0, gy: 3, max: 30, icon: "infinity",
       name: { ja: "BEYOND HORIZON", en: "BEYOND HORIZON" },
       desc: { ja: "クリア後のエンドレス強化！買うたびに全火力×1.18・全報酬×1.18！", en: "Post-game endless scaling: 1.18x all damage & loot per level!" },
-      effect: l => ({ ja: `星域火力＆報酬 +${l * 22}%`, en: `Beyond Bonus +${l * 22}%` }),
+      effect: l => ({ ja: `超越倍率 ×${Math.pow(1.18, l).toFixed(2)}`, en: `Beyond Mult x${Math.pow(1.18, l).toFixed(2)}` }),
       currency: "astra", baseCost: 220, costMult: 1.9,
     },
   ];
@@ -1261,38 +1261,35 @@ window.RB = window.RB || {};
     const achMult = 1 + achCount * 0.03;
     const chalMetaMult = (1 + chalCount * qlv("q_chal_amp") * 0.08) * (1 + chalCount * alv("a_chal_master") * 0.12);
 
-    // 各層内は堅実な加算プール、層を跨いで掛け算（10億倍の過剰インフレを防ぎ全セクターで手応えある戦闘を維持！）
-    const techAtk = 1 + lv("robo_atk") * 0.10 + lv("core_atk") * 0.14 + lv("cluster_pull") * 0.10 + lv("omega_protocol") * 0.18;
-    const qAtk = 1 + qlv("q_atk_mult") * 0.18 + qlv("q_singularity") * 0.25 + qlv("q_clone_army") * 0.28 + qlv("q_infinite_q") * 0.18;
-    const aAtk = 1 + alv("a_dmg_exp") * 0.30 + alv("a_mk2") * 0.35 + alv("a_god_fleet") * 0.35 + alv("a_beyond") * 0.22;
+    // ロボット本来の気持ちいい強さを維持（さっきの快適パワー＋クリーンな直接戦闘！）
+    const qAtk = Math.pow(1.16, qlv("q_atk_mult")) * Math.pow(1.22, qlv("q_singularity")) * Math.pow(1.15, qlv("q_infinite_q")) * (1 + qlv("q_clone_army") * 0.35);
+    const qVal = Math.pow(1.16, qlv("q_bits_mult")) * Math.pow(1.22, qlv("q_singularity")) * Math.pow(1.15, qlv("q_infinite_q"));
+    const aAtk = Math.pow(1.28, alv("a_dmg_exp")) * Math.pow(1.30, alv("a_mk2")) * Math.pow(1.25, alv("a_god_fleet")) * Math.pow(1.18, alv("a_beyond"));
+    const aVal = Math.pow(1.28, alv("a_loot_exp")) * Math.pow(1.18, alv("a_beyond"));
+    const omegaMult = Math.pow(1.18, lv("omega_protocol"));
 
-    const techVal = 1 + lv("val") * 0.14 + lv("core_val") * 0.18 + lv("omega_protocol") * 0.18;
-    const qVal = 1 + qlv("q_bits_mult") * 0.18 + qlv("q_singularity") * 0.25 + qlv("q_infinite_q") * 0.18;
-    const aVal = 1 + alv("a_loot_exp") * 0.30 + alv("a_beyond") * 0.22;
+    const chalDmgBonus = (hasChal("c_no_cmd") ? 1.25 : 1) * (hasChal("c_omega_trial") ? 1.5 : 1);
+    const chalLootBonus = (hasChal("c_blitz") ? 1.2 : 1) * (hasChal("c_swarm_hell") ? 1.3 : 1) * (hasChal("c_omega_trial") ? 1.5 : 1);
+    const modDmgBonus = (hasMod("m_glass") ? 1.5 : 1) * (hasMod("m_omega_core") ? 1.35 : 1);
+    const modLootBonus = (hasMod("m_omega_core") ? 1.35 : 1);
 
-    const chalDmgBonus = 1 + (hasChal("c_no_cmd") ? 0.25 : 0) + (hasChal("c_omega_trial") ? 0.40 : 0);
-    const chalLootBonus = 1 + (hasChal("c_blitz") ? 0.20 : 0) + (hasChal("c_swarm_hell") ? 0.25 : 0) + (hasChal("c_omega_trial") ? 0.40 : 0);
-    const modDmgBonus = 1 + (hasMod("m_glass") ? 0.35 : 0) + (hasMod("m_omega_core") ? 0.25 : 0);
-    const modLootBonus = 1 + (hasMod("m_omega_core") ? 0.25 : 0);
+    const atkMult = (1 + lv("robo_atk") * 0.14) * Math.pow(1.14, lv("core_atk")) * (1 + lv("cluster_pull") * 0.14) * omegaMult * qAtk * aAtk * chalMetaMult * chalDmgBonus * modDmgBonus;
+    const spdMult = (1 + lv("robo_spd") * 0.10) * (1 + qlv("q_spd_mult") * 0.10) * (1 + alv("a_god_fleet") * 0.15) * (hasMod("m_blade") ? 1.15 : 1);
 
-    const atkMult = techAtk * qAtk * aAtk * chalMetaMult * chalDmgBonus * modDmgBonus;
-    const spdMult = (1 + lv("robo_spd") * 0.08) * (1 + qlv("q_spd_mult") * 0.08) * (1 + alv("a_god_fleet") * 0.10) * (hasMod("m_blade") ? 1.12 : 1);
+    const secReward = sec.id === 0 ? 1 : sec.rewardMult * (1 + lv("sector_amplifier") * 0.15);
+    const valMult = (1 + lv("val") * 0.15) * Math.pow(1.15, lv("core_val")) * omegaMult * qVal * aVal * secReward * achMult * chalMetaMult * chalLootBonus * modLootBonus;
+    const coreMult = sec.coreMult * (1 + lv("core_drop_rate") * 0.3) * Math.pow(1.2, qlv("q_core_mult")) * (hasMod("m_core_tap") ? 1.5 : 1) * (hasMod("m_omega_core") ? 1.35 : 1);
 
-    const secReward = sec.id === 0 ? 1 : sec.rewardMult * (1 + lv("sector_amplifier") * 0.12);
-    const valMult = techVal * qVal * aVal * secReward * achMult * chalMetaMult * chalLootBonus * modLootBonus;
-    const coreMult = sec.coreMult * (1 + lv("core_drop_rate") * 0.22 + qlv("q_core_mult") * 0.25) * (hasMod("m_core_tap") ? 1.4 : 1) * (hasMod("m_omega_core") ? 1.25 : 1);
-
-    // 少数精鋭の機体数上限（画面がロボだらけでごちゃごちゃにならない視認性設計）
-    const strikers = 1 + Math.min(2, lv("striker_num")) + Math.min(1, qlv("q_start_squad"));
-    const snipers = Math.min(2, lv("sniper"));
-    const missiles = Math.min(2, lv("missile"));
-    const berserkers = Math.min(2, lv("berserker"));
-    const carriers = Math.min(1, lv("carrier_robo"));
-    const gravities = Math.min(1, lv("gravity_robo"));
-    const novas = Math.min(1, lv("nova_robo"));
-    const titans = Math.min(1, lv("titan_mech") + qlv("q_titan_evo"));
-    const dreadnoughts = Math.min(1, alv("a_dreadnought"));
-    const sweepers = Math.min(2, lv("sweeper") + qlv("q_start_sweep"));
+    const strikers = 1 + lv("striker_num") + qlv("q_start_squad");
+    const snipers = lv("sniper");
+    const missiles = lv("missile");
+    const berserkers = lv("berserker");
+    const carriers = lv("carrier_robo");
+    const gravities = lv("gravity_robo");
+    const novas = lv("nova_robo");
+    const titans = Math.min(2, lv("titan_mech") + qlv("q_titan_evo"));
+    const dreadnoughts = alv("a_dreadnought");
+    const sweepers = lv("sweeper") + qlv("q_start_sweep");
 
     const swarmLv = lv("swarm_mode");
     const megaVac = lv("mega_vacuum");
@@ -1329,7 +1326,7 @@ window.RB = window.RB || {};
       megaSwarmLv: lv("mega_swarm"),
       shieldChance: Math.min(0.45, (sec.gimmicks.shield || 0) + lv("split_node") * 0.05),
       juggernautChance: sec.gimmicks.juggernaut || 0,
-      shieldPierceMult: 1 + lv("armor_pierce") * 0.12 + lv("bomb_factory") * 0.12 + alv("a_boss_slayer") * 0.20 + (hasMod("m_boss") ? 0.35 : 0) + (hasChal("c_iron_wall") ? 0.30 : 0),
+      shieldPierceMult: (1 + lv("armor_pierce") * 0.18) * (1 + lv("bomb_factory") * 0.15) * Math.pow(1.28, alv("a_boss_slayer")) * (hasMod("m_boss") ? 1.45 : 1) * (hasChal("c_iron_wall") ? 1.35 : 1),
       heavyWeaponMult: 1 + lv("plasma_ammo") * 0.14,
       vanguardModMult: hasMod("m_blade") ? 1.35 : 1,
       killTimeAdd: (hasMod("m_glass") || cMods.noKillTime) ? 0 : lv("kill_time") * 0.04,
@@ -1345,8 +1342,8 @@ window.RB = window.RB || {};
       gravityModActive: hasMod("m_gravity"),
       novaSuperLv: lv("nova_super"),
       titanSynergyMult: (1 + alv("a_titan_legion") * 0.4) * (hasMod("m_titan_sync") ? 1.35 : 1),
-      cmdDamage: 0.72 * (1 + lv("cmd_cannon") * 0.18) * Math.pow(1.22, qlv("q_cmd_god")) * Math.pow(1.30, alv("a_cmd_stellar")) * (hasChal("c_solo_cmd") ? 1.4 : 1) * atkMult,
-      cmdFireRate: 1.05 * Math.min(1.6, spdMult),
+      cmdDamage: 1.15 * (1 + lv("cmd_cannon") * 0.20) * Math.pow(1.22, qlv("q_cmd_god")) * Math.pow(1.30, alv("a_cmd_stellar")) * (hasChal("c_solo_cmd") ? 1.4 : 1) * atkMult,
+      cmdFireRate: 1.30 * Math.min(1.6, spdMult),
       cmdRange: 88 + lv("cmd_cannon") * 16 + qlv("q_cmd_god") * 14,
       cmdMultiLock: Math.min(4, 1 + Math.floor(lv("cmd_cannon") / 2) + qlv("q_cmd_god")),
       cmdMagnet: 76 + lv("cmd_aura") * 26 + lv("sweeper_mag") * 40 + (megaVac === 1 ? 350 : megaVac >= 2 ? 2800 : 0),
@@ -1362,7 +1359,7 @@ window.RB = window.RB || {};
       strikers, snipers, missiles, berserkers, sweepers, carriers, gravities, novas, titans, dreadnoughts,
       totalUnits: strikers + snipers + missiles + berserkers + sweepers + carriers + gravities + novas + titans + dreadnoughts,
       sniperPierce: lv("sniper_pierce"),
-      salvoLv: Math.min(2, lv("missile_salvo")),
+      salvoLv: lv("missile_salvo"),
       berserkAuraLv: lv("berserk_aura"),
       magnetAdd: lv("sweeper_mag") * 55 + (megaVac === 1 ? 350 : megaVac >= 2 ? 2800 : 0),
       sweeperSpdMult: 1 + lv("sweeper_mag") * 0.30 + megaVac * 0.25,
@@ -1375,10 +1372,10 @@ window.RB = window.RB || {};
       comboBonusCap: lv("overdrive_drop") * 0.25 * (1 + lv("combo_keep") * 0.35),
       comboDecayTime: (2.6 + lv("combo_keep") * 1.2) * (hasMod("m_chrono") ? 2.0 : 1),
       eliteBountyMult: 1 + lv("bounty_hunter") * 0.25,
-      spawnInterval: (0.72 / (1 + lv("spawn") * 0.15 + swarmLv * 0.16 + lv("mega_swarm") * 0.12)) / spawnBoost,
-      maxNodes: Math.min(88, 18 + lv("spawn") * 5 + swarmLv * 8 + lv("mega_swarm") * 10 + qlv("q_swarm_cap") * 8 + (hasMod("m_swarm") ? 18 : 0) + (hasChal("c_swarm_hell") ? 25 : 0)),
-      critChance: Math.min(0.65, lv("hyper_ai") * 0.07 + alv("a_god_fleet") * 0.08 + (hasMod("m_chain") ? 0.12 : 0)),
-      critMult: 1.6 + lv("core_crit_dmg") * 0.15 + lv("chain_overload") * 0.22 + (hasMod("m_chain") ? 0.35 : 0),
+      spawnInterval: (0.52 / (1 + lv("spawn") * 0.25 + swarmLv * 0.35 + lv("mega_swarm") * 0.25)) / spawnBoost,
+      maxNodes: Math.min(115, 22 + lv("spawn") * 7 + swarmLv * 14 + lv("mega_swarm") * 16 + qlv("q_swarm_cap") * 10 + (hasMod("m_swarm") ? 22 : 0) + (hasChal("c_swarm_hell") ? 30 : 0)),
+      critChance: Math.min(0.85, lv("hyper_ai") * 0.10 + alv("a_god_fleet") * 0.10 + (hasMod("m_chain") ? 0.12 : 0)),
+      critMult: 2.0 + lv("core_crit_dmg") * 0.35 + lv("chain_overload") * 0.25 + (hasMod("m_chain") ? 0.35 : 0),
       coresUnlocked: lv("core_unlock") > 0,
       bossUnlocked: lv("boss_unlock") > 0 || st.maxSector > 0,
       bossInterval: Math.max(7.5, 13.5 - lv("boss_rush") * 1.4),

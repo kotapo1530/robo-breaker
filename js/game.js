@@ -399,26 +399,26 @@ window.RB = window.RB || {};
       y = Math.max(pad, Math.min(run.h - pad, run.h / 2 + Math.sin(a) * 160));
     }
 
-    const waveHpMult = 1 + (run.wave - 1) * 0.55;
-    const waveLootMult = 1 + (run.wave - 1) * 0.25;
+    const waveHpMult = 1 + (run.wave - 1) * 0.25;
+    const waveLootMult = 1 + (run.wave - 1) * 0.22;
     const hpScale = s.hpMultTotal * waveHpMult;
     const shScale = hpScale * s.shieldMultTotal;
     const isMegaBoss = type === "boss" && s.sector.gimmicks.megaTitan;
 
     const defs = {
-      normal:     { r: 15, hp: 12,  sh: 0,   color: "#e64565", bits: 4,   cores: 0, sides: 4 },
-      gold:       { r: 18, hp: 28,  sh: 0,   color: "#eab308", bits: 20,  cores: 0, sides: 4 },
-      shield:     { r: 20, hp: 28,  sh: 22,  color: "#e85d75", bits: 18,  cores: 0, sides: 6 },
-      core:       { r: 19, hp: 34,  sh: 0,   color: "#b06bff", bits: 12,  cores: 1, sides: 5 },
-      fever:      { r: 18, hp: 24,  sh: 0,   color: "#2de39e", bits: 16,  cores: 0, sides: 4 },
-      juggernaut: { r: 28, hp: 92,  sh: 68,  color: "#d49b42", bits: 65,  cores: 2, sides: 8 },
+      normal:     { r: 15, hp: 8.5, sh: 0,   color: "#e64565", bits: 4,   cores: 0, sides: 4 },
+      gold:       { r: 18, hp: 22,  sh: 0,   color: "#eab308", bits: 20,  cores: 0, sides: 4 },
+      shield:     { r: 20, hp: 22,  sh: 22,  color: "#e85d75", bits: 20,  cores: 0, sides: 6 },
+      core:       { r: 19, hp: 26,  sh: 0,   color: "#b06bff", bits: 12,  cores: 1, sides: 5 },
+      fever:      { r: 18, hp: 18,  sh: 0,   color: "#2de39e", bits: 16,  cores: 0, sides: 4 },
+      juggernaut: { r: 28, hp: 85,  sh: 75,  color: "#d49b42", bits: 75,  cores: 2, sides: 8 },
       boss: {
         r: isMegaBoss ? 52 : 42,
-        hp: isMegaBoss ? 1200 : (s.sector.id >= 3 ? 520 : 200),
-        sh: s.sector.id >= 2 ? (isMegaBoss ? 560 : (s.sector.id >= 3 ? 240 : 95)) : 0,
+        hp: isMegaBoss ? 1200 : 480,
+        sh: s.sector.id >= 2 ? (isMegaBoss ? 520 : 210) : 0,
         color: "#ff2e74",
-        bits: isMegaBoss ? 360 : 140,
-        cores: isMegaBoss ? 12 : 5,
+        bits: isMegaBoss ? 400 : 170,
+        cores: isMegaBoss ? 14 : 6,
         sides: isMegaBoss ? 8 : 6,
       },
     };
@@ -792,33 +792,34 @@ window.RB = window.RB || {};
           };
 
           if (r.role === "striker") {
-            smoothCruise(rallyPt ? 84 : 104, 102 * flightMult, 18);
-            if (dist < 230 && r.cd <= 0) {
-              r.cd = 0.95 / s.spdMult;
+            smoothCruise(rallyPt ? 84 : 104, 108 * flightMult, 18);
+            if (dist < 240 && r.cd <= 0) {
+              r.cd = 0.85 / s.spdMult;
               r.recoil = 0.85;
               RB.Audio.shot("striker");
-              const bullets = 1 + s.salvoLv;
-              const dmg = 1.75 * s.atkMult * dmgBuff * s.vanguardModMult;
+              const bullets = 1 + Math.min(3, s.salvoLv);
+              const salvoDmgBonus = s.salvoLv > 3 ? (1 + (s.salvoLv - 3) * 0.35) : 1;
+              const dmg = 2.0 * s.atkMult * dmgBuff * s.vanguardModMult * salvoDmgBonus;
               for (let b = 0; b < bullets; b++) {
                 const a = aimAngle + (b - (bullets - 1) / 2) * 0.11;
                 addProj({
                   kind: "bolt",
                   x: r.x + Math.cos(a) * 12, y: r.y + Math.sin(a) * 12,
-                  vx: Math.cos(a) * 420, vy: Math.sin(a) * 420,
+                  vx: Math.cos(a) * 440, vy: Math.sin(a) * 440,
                   dmg, color: "#00e8ff", r: 2.8, life: 0.78,
                 });
               }
             }
           } else if (r.role === "sniper") {
-            smoothCruise(rallyPt ? 135 : 225, 76 * flightMult, 0);
+            smoothCruise(rallyPt ? 135 : 225, 80 * flightMult, 0);
             if (dist < 490) {
               r.charge += dt * visualRate;
-              if (r.charge >= 2.2) {
+              if (r.charge >= 1.95) {
                 r.charge = 0;
                 r.recoil = 1.1;
                 RB.Audio.shot("sniper");
-                const dmg = 7.2 * s.atkMult * dmgBuff * (1 + s.sniperPierce * 0.28) * (1 + s.railAftershockLv * 0.26);
-                const len = s.sniperPierce > 0 ? 520 : dist + 14;
+                const dmg = 9.0 * s.atkMult * dmgBuff * (1 + s.sniperPierce * 0.6) * (1 + s.railAftershockLv * 0.55);
+                const len = s.sniperPierce > 0 ? 540 : dist + 14;
                 const ex = r.x + Math.cos(aimAngle) * len;
                 const ey = r.y + Math.sin(aimAngle) * len;
                 addBeam({ kind: "rail", x1: r.x, y1: r.y, x2: ex, y2: ey, color: "#a3ff47", life: 1, width: 1.7 });
@@ -837,91 +838,89 @@ window.RB = window.RB || {};
               }
             }
           } else if (r.role === "berserker") {
-            // 純粋な直接近接斬撃のみ（オレンジ爆風リング・瞬間移動連斬は完全廃止！）
+            // 純粋な直接近接斬撃のみ（オレンジ爆風リング・瞬間移動連斬は完全廃止、直接火力はさっき並みにしっかり強い！）
             if (!mustRush) {
-              const moveSpd = (138 + s.warpBladeLv * 16) * flightMult;
-              r.vx += ((dx / dist) * moveSpd - r.vx) * Math.min(1, dt * 4.2);
-              r.vy += ((dy / dist) * moveSpd - r.vy) * Math.min(1, dt * 4.2);
+              const moveSpd = (150 + s.warpBladeLv * 18) * flightMult;
+              r.vx += ((dx / dist) * moveSpd - r.vx) * Math.min(1, dt * 4.5);
+              r.vy += ((dy / dist) * moveSpd - r.vy) * Math.min(1, dt * 4.5);
             }
-            if (dist <= t.r + 20 && r.cd <= 0) {
-              r.cd = 0.88 / s.spdMult;
+            if (dist <= t.r + 22 && r.cd <= 0) {
+              r.cd = 0.76 / s.spdMult;
               r.recoil = 1.0;
               RB.Audio.shot("berserk");
-              const dmg = 4.2 * s.atkMult * dmgBuff * s.vanguardModMult * (1 + s.berserkAuraLv * 0.28) * (1 + s.warpBladeLv * 0.24);
-              // 敵の表面を斬る短い方向性ブレード斬撃線だけ表示
+              const dmg = 5.4 * s.atkMult * dmgBuff * s.vanguardModMult * (1 + s.berserkAuraLv * 0.55) * (1 + s.warpBladeLv * 0.45);
               const px = -Math.sin(aimAngle) * 14, py = Math.cos(aimAngle) * 14;
               addBeam({ kind: "slash", x1: t.x - px, y1: t.y - py, x2: t.x + px, y2: t.y + py, color: "#fbbf24", life: 0.9, width: 2.2 });
               damageNode(t, dmg, r.x, r.y);
-              r.vx = -(dx / dist) * 58;
-              r.vy = -(dy / dist) * 58;
+              r.vx = -(dx / dist) * 52;
+              r.vy = -(dy / dist) * 52;
             }
           } else if (r.role === "missile") {
-            // 純粋な追尾ミサイル直撃のみ（周囲を巻き込む巨大オレンジ爆風リングを完全廃止！）
-            smoothCruise(rallyPt ? 120 : 200, 74 * flightMult, 0);
-            if (dist < 420 && r.cd <= 0) {
-              r.cd = 2.35 / s.spdMult;
+            // 純粋な追尾ミサイル直撃のみ（広域オレンジ爆風はなし、そのぶん直撃1発をしっかり重く！）
+            smoothCruise(rallyPt ? 120 : 200, 78 * flightMult, 0);
+            if (dist < 430 && r.cd <= 0) {
+              r.cd = 2.0 / s.spdMult;
               r.recoil = 0.95;
               RB.Audio.shot("missile");
-              const count = 1 + s.salvoLv;
-              const dmg = 4.6 * s.atkMult * dmgBuff * s.heavyWeaponMult;
+              const count = Math.min(4, 2 + s.salvoLv);
+              const extraMult = s.salvoLv > 2 ? (1 + (s.salvoLv - 2) * 0.35) : 1;
+              const dmg = 6.2 * s.atkMult * dmgBuff * s.heavyWeaponMult * extraMult;
               for (let m = 0; m < count; m++) {
-                const a = aimAngle + (m - (count - 1) / 2) * 0.55;
+                const a = aimAngle + (m - (count - 1) / 2) * 0.48;
                 addProj({
                   kind: "missile",
                   x: r.x + Math.cos(a) * 10, y: r.y + Math.sin(a) * 10,
                   px: r.x, py: r.y,
-                  vx: Math.cos(a) * 185, vy: Math.sin(a) * 185,
+                  vx: Math.cos(a) * 205, vy: Math.sin(a) * 205,
                   dmg, color: "#ffbe3b", r: 3.6, target: t, life: 2.4,
                 });
               }
             }
           } else if (r.role === "carrier") {
-            // パルス巡洋機：クリーンな直進貫通プラズマ弾を2〜4連射
-            smoothCruise(205, 66 * flightMult, 12);
+            smoothCruise(205, 70 * flightMult, 12);
             if (dist < 460 && r.cd <= 0) {
-              r.cd = 2.2 / s.spdMult;
+              r.cd = 1.9 / s.spdMult;
               r.recoil = 1.0;
               RB.Audio.shot("striker");
-              const dmg = 4.0 * s.atkMult * dmgBuff * (1 + s.carrierTwinLv * 0.30);
-              const count = 2 + s.carrierTwinLv;
+              const dmg = 5.6 * s.atkMult * dmgBuff * (1 + s.carrierTwinLv * 0.45);
+              const count = 3 + s.carrierTwinLv;
               for (let k = 0; k < count; k++) {
-                const a = aimAngle + (k - (count - 1) / 2) * 0.14;
+                const a = aimAngle + (k - (count - 1) / 2) * 0.13;
                 addProj({
                   kind: "bolt",
                   x: r.x + Math.cos(a) * 16, y: r.y + Math.sin(a) * 16,
-                  vx: Math.cos(a) * 450, vy: Math.sin(a) * 450,
-                  dmg, color: "#5ceeff", r: 3.8, life: 0.95, pierce: 2, hitIds: new Set(),
+                  vx: Math.cos(a) * 460, vy: Math.sin(a) * 460,
+                  dmg, color: "#5ceeff", r: 3.8, life: 0.95, pierce: 3, hitIds: new Set(),
                 });
               }
             }
           } else if (r.role === "gravity") {
-            // 重装ガトリング機：連装ヘビーキャノン直撃連射（変な玉一切なし）
-            smoothCruise(170, 74 * flightMult, 0);
-            if (dist < 400 && r.cd <= 0) {
-              r.cd = 1.75 / s.spdMult;
+            smoothCruise(170, 78 * flightMult, 0);
+            if (dist < 410 && r.cd <= 0) {
+              r.cd = 1.55 / s.spdMult;
               r.recoil = 1.05;
               RB.Audio.shot("striker");
-              const shots = 2 + s.gravityCollapseLv + (s.gravityModActive ? 1 : 0);
-              const gDmg = 3.8 * s.atkMult * dmgBuff * s.heavyWeaponMult * (1 + s.gravityCollapseLv * 0.32) * (s.gravityModActive ? 1.45 : 1);
+              const shots = 3 + s.gravityCollapseLv + (s.gravityModActive ? 1 : 0);
+              const gDmg = 5.4 * s.atkMult * dmgBuff * s.heavyWeaponMult * (1 + s.gravityCollapseLv * 0.45) * (s.gravityModActive ? 1.5 : 1);
               for (let k = 0; k < shots; k++) {
                 const a = aimAngle + (k - (shots - 1) / 2) * 0.08;
                 addProj({
                   kind: "bolt",
                   x: r.x + Math.cos(a) * 14, y: r.y + Math.sin(a) * 14,
-                  vx: Math.cos(a) * 470, vy: Math.sin(a) * 470,
+                  vx: Math.cos(a) * 485, vy: Math.sin(a) * 485,
                   dmg: gDmg, color: "#c97aff", r: 3.6, life: 0.88,
                 });
               }
             }
           } else if (r.role === "nova") {
-            // ツインキャノン重装機（旧オレンジ玉を完全撤廃→鋼鉄ティール色の前衛重メカが連装砲で直接射撃！）
-            smoothCruise(118, 92 * flightMult, -16);
-            if (dist < 280 && r.cd <= 0) {
-              r.cd = 1.5 / s.spdMult;
+            // ツインキャノン重装機（旧オレンジ玉は完全廃止→鋼鉄ティール色の双発重ブラスターでしっかり高火力直撃！）
+            smoothCruise(118, 98 * flightMult, -16);
+            if (dist < 290 && r.cd <= 0) {
+              r.cd = 1.32 / s.spdMult;
               r.recoil = 1.0;
               RB.Audio.shot("striker");
               const shots = 2 + s.novaSuperLv;
-              const vDmg = 3.6 * s.atkMult * dmgBuff * s.heavyWeaponMult * (1 + s.novaSuperLv * 0.35);
+              const vDmg = 6.2 * s.atkMult * dmgBuff * s.heavyWeaponMult * (1 + s.novaSuperLv * 0.5);
               for (let k = 0; k < shots; k++) {
                 const off = (k - (shots - 1) / 2) * 7;
                 const sx = r.x + Math.cos(aimAngle) * 14 - Math.sin(aimAngle) * off;
@@ -929,17 +928,16 @@ window.RB = window.RB || {};
                 addProj({
                   kind: "bolt",
                   x: sx, y: sy,
-                  vx: Math.cos(aimAngle) * 460, vy: Math.sin(aimAngle) * 460,
-                  dmg: vDmg, color: "#38e8c8", r: 3.6, life: 0.72,
+                  vx: Math.cos(aimAngle) * 470, vy: Math.sin(aimAngle) * 470,
+                  dmg: vDmg, color: "#38e8c8", r: 3.8, life: 0.72,
                 });
               }
             }
           } else if (r.role === "titan") {
-            // 決戦旗艦 OMEGA TITAN：大型主砲3連ボルト＋追尾ミサイル2発の純粋直接砲撃
-            smoothCruise(180, 58 * flightMult, 0);
+            smoothCruise(180, 62 * flightMult, 0);
             const titanMult = s.titanSynergyMult;
             if (dist < 480 && r.cd <= 0) {
-              r.cd = 1.85 / s.spdMult;
+              r.cd = 1.65 / s.spdMult;
               r.recoil = 1.1;
               RB.Audio.shot("striker");
               for (let k = -1; k <= 1; k++) {
@@ -947,32 +945,31 @@ window.RB = window.RB || {};
                 addProj({
                   kind: "bolt",
                   x: r.x + Math.cos(a) * 20, y: r.y + Math.sin(a) * 20,
-                  vx: Math.cos(a) * 470, vy: Math.sin(a) * 470,
-                  dmg: 6.4 * s.atkMult * dmgBuff * titanMult,
-                  color: "#7df9ff", r: 4.4, life: 0.95, pierce: 2, hitIds: new Set(),
+                  vx: Math.cos(a) * 480, vy: Math.sin(a) * 480,
+                  dmg: 11.5 * s.atkMult * dmgBuff * titanMult,
+                  color: "#7df9ff", r: 4.5, life: 0.95, pierce: 3, hitIds: new Set(),
                 });
               }
             }
             if (dist < 460 && r.cd2 <= 0) {
-              r.cd2 = 2.4 / s.spdMult;
+              r.cd2 = 2.0 / s.spdMult;
               RB.Audio.shot("missile");
-              for (const off of [-0.5, 0.5]) {
+              for (const off of [-0.55, 0, 0.55]) {
                 const a = aimAngle + off;
                 addProj({
                   kind: "missile",
                   x: r.x, y: r.y, px: r.x, py: r.y,
-                  vx: Math.cos(a) * 205, vy: Math.sin(a) * 205,
-                  dmg: 6.2 * s.atkMult * dmgBuff * titanMult * s.heavyWeaponMult,
+                  vx: Math.cos(a) * 215, vy: Math.sin(a) * 215,
+                  dmg: 9.5 * s.atkMult * dmgBuff * titanMult * s.heavyWeaponMult,
                   color: "#7df9ff", r: 4.0, target: t, life: 2.3,
                 });
               }
             }
           } else if (r.role === "dreadnought") {
-            // 決戦母艦 SOLAR DREADNOUGHT：黄金ヘビー主砲＋艦首レール砲の純粋直接砲撃（遠隔AoE輪なし！）
-            smoothCruise(195, 52 * flightMult, 0);
-            const dMult = s.titanSynergyMult * 1.65;
+            smoothCruise(195, 56 * flightMult, 0);
+            const dMult = s.titanSynergyMult * 1.9;
             if (dist < 520 && r.cd <= 0) {
-              r.cd = 2.0 / s.spdMult;
+              r.cd = 1.75 / s.spdMult;
               r.recoil = 1.15;
               RB.Audio.shot("striker");
               for (let k = -1; k <= 1; k++) {
@@ -980,20 +977,20 @@ window.RB = window.RB || {};
                 addProj({
                   kind: "bolt",
                   x: r.x + Math.cos(a) * 24, y: r.y + Math.sin(a) * 24,
-                  vx: Math.cos(a) * 480, vy: Math.sin(a) * 480,
-                  dmg: 9.2 * s.atkMult * dmgBuff * dMult,
-                  color: "#ffe08a", r: 4.6, life: 1.0, pierce: 2, hitIds: new Set(),
+                  vx: Math.cos(a) * 490, vy: Math.sin(a) * 490,
+                  dmg: 16.0 * s.atkMult * dmgBuff * dMult,
+                  color: "#ffe08a", r: 4.6, life: 1.0, pierce: 3, hitIds: new Set(),
                 });
               }
             }
             if (dist < 500 && r.cd2 <= 0) {
-              r.cd2 = 2.8 / s.spdMult;
+              r.cd2 = 2.3 / s.spdMult;
               r.recoil = 1.2;
               RB.Audio.shot("sniper");
               const ex = r.x + Math.cos(aimAngle) * (dist + 18);
               const ey = r.y + Math.sin(aimAngle) * (dist + 18);
               addBeam({ kind: "rail", x1: r.x + Math.cos(aimAngle) * 24, y1: r.y + Math.sin(aimAngle) * 24, x2: ex, y2: ey, color: "#ffe08a", life: 1.0, width: 2.2 });
-              damageNode(t, 16.0 * s.atkMult * dmgBuff * dMult, r.x, r.y);
+              damageNode(t, 28.0 * s.atkMult * dmgBuff * dMult, r.x, r.y);
             }
           }
         } else if (rallyPt && !mustRush) {
@@ -1032,7 +1029,7 @@ window.RB = window.RB || {};
     run.clock += scaledDt;
     run.runElapsed += scaledDt;
 
-    const nextWave = 1 + Math.floor(run.runElapsed / 10);
+    const nextWave = 1 + Math.floor(run.runElapsed / 12);
     if (nextWave > run.wave) {
       run.wave = nextWave;
       addFloat({ x: run.w / 2, y: run.h * 0.15, vy: -14, text: `WAVE ${run.wave}`, color: "#93c5fd", size: 14, life: 1.1 }, true);
