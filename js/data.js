@@ -161,9 +161,9 @@ window.RB = window.RB || {};
     },
     {
       id: "m_gravity", icon: "gravity", reqText: { ja: "量子転生 1回", en: "1 Quantum Reboot" }, unlock: s => s.reboots >= 1,
-      name: { ja: "HEAVY BARREL", en: "HEAVY BARREL" },
-      desc: { ja: "重装ガトリング機の連射弾数と直撃威力を大きく強化する！", en: "Boosts Heavy Gunner volley shots and direct cannon impact!" },
-      eff: { ja: "重装ガトリング火力 ×1.5 / +2弾", en: "Heavy Gunner DMG x1.5 / +2 Shots" },
+      name: { ja: "SINGULARITY LENS", en: "SINGULARITY LENS" },
+      desc: { ja: "ブラックホール渦の持続時間と吸い込み半径を大幅に拡大する。", en: "Massively expands Black Hole well duration and pull radius." },
+      eff: { ja: "ブラックホール持続+60% / 範囲+45%", en: "Black Hole Dur +60% / R +45%" },
     },
     {
       id: "m_chain", icon: "bomb", reqText: { ja: "量子転生 1回", en: "1 Quantum Reboot" }, unlock: s => s.reboots >= 1,
@@ -470,16 +470,16 @@ window.RB = window.RB || {};
     },
     {
       id: "gravity_robo", parent: "missile_salvo", gx: 0, gy: -4, max: 2, icon: "gravity", robo: true,
-      name: { ja: "重装ガトリング機", en: "HEAVY GUNNER" },
-      desc: { ja: "連装ヘビーキャノンで敵を直接撃ち抜く重装甲ガンシップ！（ブラックホール玉なし）", en: "Armored gunship unleashing heavy direct cannon bursts!" },
-      effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `重装ガトリング機: ${l}機`, en: `Heavy Gunners: ${l}` },
+      name: { ja: "ブラックホール機", en: "GRAVITY CORE" },
+      desc: { ja: "重力レンズ渦を発生させ、周囲の敵40体以上を1点に吸い込んで圧縮粉砕！", en: "Creates singularity wells that pull dozens of enemies into one crush point!" },
+      effect: l => l === 0 ? { ja: "未配備", en: "Locked" } : { ja: `ブラックホール機: ${l}機`, en: `Gravity Cores: ${l}` },
       currency: "bits", baseCost: 3200, costMult: 3.2,
     },
     {
       id: "gravity_collapse", parent: "gravity_robo", gx: 0, gy: -5, max: 2, icon: "gravity", unique: true,
-      name: { ja: "重装ツインバレル", en: "TWIN BARREL" },
-      desc: { ja: "重装ガトリング機の同時発射弾数と直撃威力をさらに強化！", en: "Adds extra heavy shells and higher direct cannon damage!" },
-      effect: l => l === 0 ? { ja: "通常3連射", en: "3-Shot Burst" } : { ja: `連射 +${l * 2}発 / 火力×${(1 + l * 0.5).toFixed(1)}`, en: `+${l * 2} Shells / DMG x${(1 + l * 0.5).toFixed(1)}` },
+      name: { ja: "重力臨界ビッグバン", en: "SINGULARITY BURST" },
+      desc: { ja: "ブラックホール消滅時、吸い込んだ敵全員を超大爆発で吹き飛ばす！", en: "Gravity wells detonate in a massive supernova burst when collapsing!" },
+      effect: l => l === 0 ? { ja: "通常消滅", en: "Normal" } : { ja: `消滅時 超大爆発 ×${l}`, en: `Collapse Supernova Lv.${l}` },
       currency: "both", baseCost: { bits: 28000, cores: 20 }, costMult: 2.8,
     },
     {

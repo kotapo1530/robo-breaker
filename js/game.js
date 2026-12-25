@@ -1095,28 +1095,24 @@ window.RB = window.RB || {};
               }
             }
           } else if (r.role === "gravity") {
-            // 重装ガトリング機：青いブラックホール玉を廃止→連装ヘビーキャノンで敵を直接撃ち抜く！
             if (!mustRush) {
-              const ideal = 165;
+              const ideal = 175;
               const moveSpd = 86 * flightMult;
               const dir = dist > ideal + 25 ? 1 : dist < ideal - 35 ? -0.55 : 0;
               r.vx += ((dx / dist) * moveSpd * dir - r.vx) * Math.min(1, dt * 3.8);
               r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 3.8);
             }
             if (dist < 420 && r.cd <= 0) {
-              r.cd = 1.6 / s.spdMult;
-              r.recoil = 1.25;
-              RB.Audio.shot("striker");
-              const shots = 3 + s.gravityCollapseLv * 2 + (s.gravityDurMult > 1.2 ? 2 : 0);
-              const gDmg = 2.8 * s.atkMult * dmgBuff * (1 + s.gravityCollapseLv * 0.5) * (s.gravityDurMult > 1.2 ? 1.5 : 1);
-              for (let k = 0; k < shots; k++) {
-                const spread = (k - (shots - 1) / 2) * 0.09;
-                const a = aimAngle + spread;
-                addProj({
-                  kind: "bolt",
-                  x: r.x + Math.cos(a) * 14, y: r.y + Math.sin(a) * 14,
-                  vx: Math.cos(a) * 520, vy: Math.sin(a) * 520,
-                  dmg: gDmg, color: "#d470ff", r: 3.4, life: 0.85,
+              r.cd = 4.1 / s.spdMult;
+              r.recoil = 1.2;
+              RB.Audio.shot("gravity");
+              addBeam({ kind: "arc", x1: r.x, y1: r.y, x2: t.x, y2: t.y, color: "#c49bff", life: 0.85, width: 1.6 });
+              if (run.wells.length < 5) {
+                run.wells.push({
+                  x: t.x, y: t.y, r: 190 * s.blastScale * s.gravityRadMult,
+                  dmg: 1.55 * s.atkMult * dmgBuff,
+                  tick: 0, life: 3.1 * s.gravityDurMult, maxLife: 3.1 * s.gravityDurMult,
+                  collapseLv: s.gravityCollapseLv,
                 });
               }
             }
@@ -1899,10 +1895,11 @@ window.RB = window.RB || {};
       c2d.fillStyle = "#b8f8ff"; c2d.fillRect(10, -7, 10, 4); c2d.fillRect(10, 3, 10, 4);
       c2d.fillStyle = "#00f0ff"; c2d.beginPath(); c2d.arc(0, 0, 5.5, 0, Math.PI * 2); c2d.fill();
     } else if (r.role === "gravity") {
-      c2d.fillStyle = "#231238"; c2d.strokeStyle = "#d470ff"; c2d.lineWidth = 2.3;
-      c2d.beginPath(); c2d.roundRect(-12, -11, 22, 22, 4); c2d.fill(); c2d.stroke();
-      c2d.fillStyle = "#e9b8ff"; c2d.fillRect(9, -8, 10, 4); c2d.fillRect(9, 4, 10, 4);
-      c2d.fillStyle = "#d470ff"; c2d.fillRect(-3, -5, 6, 10);
+      c2d.fillStyle = "#1d0c2e"; c2d.strokeStyle = "#d470ff"; c2d.lineWidth = 2.4;
+      c2d.beginPath(); c2d.arc(0, 0, 13, 0, Math.PI * 2); c2d.fill(); c2d.stroke();
+      c2d.fillStyle = "#000000"; c2d.beginPath(); c2d.arc(0, 0, 6.5, 0, Math.PI * 2); c2d.fill();
+      c2d.strokeStyle = "#f2b8ff"; c2d.lineWidth = 1.6;
+      c2d.beginPath(); c2d.arc(0, 0, 8.5, 0, Math.PI * 1.4); c2d.stroke();
     } else if (r.role === "nova") {
       c2d.fillStyle = "#3d180a"; c2d.strokeStyle = "#ff944d"; c2d.lineWidth = 2.4;
       drawPoly(0, 0, 14, 8, r.bob * 0.4); c2d.fill(); c2d.stroke();
