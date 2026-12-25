@@ -355,7 +355,7 @@ window.RB = window.RB || {};
       btn.textContent = RB.t("rebootReady", { n: RB.fmt(pending) });
     } else {
       btn.disabled = true;
-      const need = Math.max(1, 350000 - RB.state.cycleBits);
+      const need = Math.max(1, 20000 - RB.state.cycleBits);
       btn.textContent = RB.t("rebootNeed", { n: RB.fmt(need) });
     }
   }
@@ -371,10 +371,10 @@ window.RB = window.RB || {};
     RB.state.reboots += 1;
     const seedLv = RB.qlv("q_start_bits");
     const bootLv = RB.alv("a_auto_tech");
-    const seedBits = seedLv > 0 ? Math.pow(10, seedLv + 1) * 5 : 0;
-    const bootBits = bootLv > 0 ? Math.pow(10, bootLv + 3) : 0;
+    const seedBits = seedLv * seedLv * 250;
+    const bootBits = bootLv * bootLv * 2000;
     RB.state.bits = Math.max(seedBits, bootBits);
-    RB.state.cores = bootLv > 0 ? bootLv * 25 : 0;
+    RB.state.cores = bootLv * 10;
     RB.state.cycleBits = 0;
     RB.state.levels = { root: 1 };
     seenSets.tech.clear();
@@ -398,7 +398,7 @@ window.RB = window.RB || {};
       btn.textContent = RB.t("ascendReady", { n: RB.fmt(pending) });
     } else {
       btn.disabled = true;
-      btn.textContent = RB.t("ascendNeed", { n: `${RB.fmt(RB.state.cycleQuanta)}/1,500` });
+      btn.textContent = RB.t("ascendNeed", { n: `${RB.fmt(RB.state.cycleQuanta)}/400` });
     }
   }
 
@@ -412,12 +412,12 @@ window.RB = window.RB || {};
     RB.state.ascensions += 1;
 
     const qKeepLv = RB.alv("a_quanta_keep");
-    const startQ = qKeepLv * qKeepLv * 40;
+    const startQ = qKeepLv * qKeepLv * 15;
     const bootLv = RB.alv("a_auto_tech");
     RB.state.quanta = startQ;
     RB.state.cycleQuanta = startQ;
-    RB.state.bits = bootLv > 0 ? Math.pow(10, bootLv + 4) : 0;
-    RB.state.cores = bootLv * 50;
+    RB.state.bits = bootLv * bootLv * 4000;
+    RB.state.cores = bootLv * 15;
     RB.state.cycleBits = 0;
     RB.state.levels = { root: 1 };
     RB.state.qLevels = { q_root: 1 };
@@ -632,7 +632,7 @@ window.RB = window.RB || {};
     const st = RB.state;
     const doneCount = Object.keys(st.achievements).length;
     document.getElementById("ach-head-title").textContent = `${RB.t("achTitle")} (${doneCount} / ${RB.ACHIEVEMENTS.length})`;
-    document.getElementById("ach-head-sub").textContent = RB.t("achSub", { pct: doneCount * 6 });
+    document.getElementById("ach-head-sub").textContent = RB.t("achSub", { pct: doneCount * 3 });
 
     const grid = document.getElementById("ach-grid");
     grid.innerHTML = "";
@@ -645,7 +645,7 @@ window.RB = window.RB || {};
         <div>
           <div class="ach-name">${RB.pickLang(a.name)}</div>
           <div class="ach-desc">${RB.pickLang(a.desc)}</div>
-          <div class="ach-bonus">${done ? "✓ BITS +6%" : "LOCKED"}</div>
+          <div class="ach-bonus">${done ? "✓ BITS +3%" : "LOCKED"}</div>
         </div>
       `;
       grid.appendChild(card);
