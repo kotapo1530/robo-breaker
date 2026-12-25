@@ -477,7 +477,6 @@ window.RB = window.RB || {};
     const cx = pad + Math.random() * (run.w - pad * 2);
     const cy = pad + Math.random() * (run.h - pad * 2);
     const count = 8 + s.swarmLv * 4 + s.megaSwarmLv * 5;
-    run.rings.push({ x: cx, y: cy, r: 95, maxR: 12, color: s.sector.color, life: 0.85 });
     for (let i = 0; i < count; i++) {
       if (run.nodes.length >= s.maxNodes) break;
       const a = Math.random() * Math.PI * 2;
@@ -505,7 +504,6 @@ window.RB = window.RB || {};
     if (allowCrit && s.critChance > 0 && Math.random() < s.critChance) {
       isCrit = true;
       dmg *= s.critMult;
-      addRing({ x: node.x, y: node.y, r: node.r, maxR: node.r + 24, color: "#ffbe3b", life: 0.7, lw: 1.5 });
     }
 
     // シールド優先吸収
@@ -1064,7 +1062,10 @@ window.RB = window.RB || {};
 
               if (s.berserkAuraLv > 0) {
                 const rad = (68 + s.berserkAuraLv * 24) * s.blastScale;
-                addRing({ x: t.x, y: t.y, r: 10, maxR: rad * 0.85, color: "#ff7a2e", life: 0.8, sides: 6, lw: 1.7 });
+                for (let sp = 0; sp < 4; sp++) {
+                  const a = Math.random() * Math.PI * 2;
+                  addParticle({ kind: "spark", x: t.x, y: t.y, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, size: 2.5, color: "#ffd166", life: 0.4 });
+                }
                 for (const o of run.nodes) {
                   if (o !== t && o.hp > 0 && Math.hypot(o.x - t.x, o.y - t.y) <= rad) {
                     damageNode(o, dmg * 0.65 * s.blastDmgMult, t.x, t.y, false, false);
@@ -1261,10 +1262,11 @@ window.RB = window.RB || {};
               r.cd2 = 2.45 / s.spdMult;
               RB.Audio.shot("nova");
               const nRad = 180 * s.blastScale;
-              addRing({ x: t.x, y: t.y, r: 16, maxR: nRad * 0.9, color: "#ffe08a", life: 0.95, sides: 6, lw: 2.2 });
+              let bolts = 0;
               for (const o of run.nodes) {
                 if (o.hp > 0 && Math.hypot(o.x - t.x, o.y - t.y) <= nRad + o.r) {
                   o.novaChain = Math.max(o.novaChain, 3);
+                  if (bolts++ < 6) addBeam({ kind: "thunder", x1: r.x, y1: r.y, x2: o.x, y2: o.y, color: "#ffe45e", life: 1.0, width: 2.2, seed: Math.random() * 100 });
                   damageNode(o, 7.5 * s.atkMult * dmgBuff * dMult * s.blastDmgMult, t.x, t.y, false, true);
                 }
               }
@@ -1533,10 +1535,15 @@ window.RB = window.RB || {};
           run.delayedBlasts.splice(i, 1);
           continue;
         }
-        addRing({ x: db.x, y: db.y, r: db.rad * 0.5, maxR: db.rad * 0.98, color: db.color, life: 0.85, sides: 6, lw: db.kind === "bomb" ? 2.4 : 1.9 });
         if (db.kind === "bomb") {
           RB.Audio.boom(false);
           if (RB.state.shake) run.shake = Math.min(3.2, Math.max(run.shake, 2.0));
+          for (let sp = 0; sp < 8; sp++) {
+            const a = (Math.PI * 2 * sp) / 8 + Math.random() * 0.3;
+            addParticle({ kind: "shard", x: db.x, y: db.y, vx: Math.cos(a) * 195, vy: Math.sin(a) * 195, size: 5.5, rot: a, vrot: 11, sides: 3, color: "#ff7a2e", life: 0.65 });
+          }
+        } else {
+          addRing({ x: db.x, y: db.y, r: db.rad * 0.5, maxR: db.rad * 0.98, color: db.color, life: 0.85, sides: 6, lw: 1.9 });
         }
         let rays = 0;
         for (const n of run.nodes) {
@@ -1593,7 +1600,10 @@ window.RB = window.RB || {};
         if (isPiercing && p.hitIds && p.hitIds.has(n)) continue;
         if (Math.hypot(n.x - p.x, n.y - p.y) <= n.r + p.r + 3) {
           if (p.kind === "missile") {
-            addRing({ x: p.x, y: p.y, r: 8, maxR: p.blastR * 0.85, color: p.color, life: 0.72, sides: 6, lw: 1.6 });
+            for (let sp = 0; sp < 3; sp++) {
+              const a = Math.random() * Math.PI * 2;
+              addParticle({ kind: "spark", x: p.x, y: p.y, vx: Math.cos(a) * 130, vy: Math.sin(a) * 130, size: 2.2, color: "#fff3c4", life: 0.35 });
+            }
             for (const o of run.nodes) {
               if (o.hp > 0 && Math.hypot(o.x - p.x, o.y - p.y) <= p.blastR + o.r) {
                 damageNode(o, p.dmg, p.x, p.y);
@@ -2167,29 +2177,22 @@ window.RB = window.RB || {};
         }
         continue;
       }
-      const curR = db.rad * prog;
-      c2d.save();
+      // 爆弾コアの爆破予兆：オレンジ円は出さず、鋭い放射スパーク線だけ一瞬弾ける！
       if (db.kind === "bomb") {
-        c2d.fillStyle = "rgba(255, 107, 43, 0.09)";
-        c2d.beginPath(); c2d.arc(db.x, db.y, curR, 0, Math.PI * 2);
-        c2d.fill();
-
-        c2d.strokeStyle = db.color;
-        c2d.lineWidth = 2.6;
-        c2d.globalAlpha = 0.92;
-        c2d.stroke();
-
+        const curR = db.rad * prog;
+        c2d.save();
         c2d.strokeStyle = "#fff3d1";
-        c2d.lineWidth = 1.4;
+        c2d.globalAlpha = Math.max(0.25, 1 - prog * 0.4);
+        c2d.lineWidth = 1.6;
         for (let sp = 0; sp < 8; sp++) {
-          const sa = (Math.PI * 2 * sp) / 8 + prog * 0.4;
+          const sa = (Math.PI * 2 * sp) / 8 + prog * 0.35;
           c2d.beginPath();
-          c2d.moveTo(db.x + Math.cos(sa) * curR * 0.35, db.y + Math.sin(sa) * curR * 0.35);
+          c2d.moveTo(db.x + Math.cos(sa) * curR * 0.45, db.y + Math.sin(sa) * curR * 0.45);
           c2d.lineTo(db.x + Math.cos(sa) * curR * 0.96, db.y + Math.sin(sa) * curR * 0.96);
           c2d.stroke();
         }
+        c2d.restore();
       }
-      c2d.restore();
     }
 
     // 集結余韻リング（黄色い蜘蛛の巣リンク線を廃止→上品な極細シアン照準のみ）
