@@ -451,7 +451,7 @@ window.RB = window.RB || {};
       cores: d.cores,
       sides: d.sides,
       isMegaBoss,
-      spawnProtect: type === "boss" ? 1.05 : 0,
+      spawnProtect: type === "boss" ? 1.05 : 0.28,
       flash: 0,
       scale: 0.15,
       rot: Math.random() * Math.PI,
@@ -557,10 +557,10 @@ window.RB = window.RB || {};
         if (s.forkChainLv > 0) {
           const forks = run.nodes
             .filter(f => f !== node && f !== t && f.hp > 0 && Math.hypot(f.x - t.x, f.y - t.y) < 120)
-            .slice(0, s.forkChainLv * 2);
+            .slice(0, s.forkChainLv);
           for (const fk of forks) {
             addBeam({ kind: "arc", x1: t.x, y1: t.y, x2: fk.x, y2: fk.y, color: "#b3f7ff", life: 0.75, width: 1.2 });
-            damageNode(fk, amount * 0.35 * s.chainDmgMult, t.x, t.y, false, false);
+            damageNode(fk, amount * 0.28 * s.chainDmgMult, t.x, t.y, false, false);
           }
         }
       }
@@ -656,12 +656,12 @@ window.RB = window.RB || {};
 
     // 連鎖ノヴァ誘爆
     if (node.novaChain > 0) {
-      const nRad = (96 + s.novaSuperLv * 24) * s.blastScale;
+      const nRad = (88 + s.novaSuperLv * 18) * s.blastScale;
       addRing({ x: node.x, y: node.y, r: 10, maxR: nRad * 0.85, color: "#ff944d", life: 0.85, sides: 6, lw: 1.7 });
       for (const o of run.nodes) {
         if (o !== node && o.hp > 0 && Math.hypot(o.x - node.x, o.y - node.y) <= nRad + o.r) {
           o.novaChain = Math.max(o.novaChain, node.novaChain - 1);
-          damageNode(o, 3.0 * s.atkMult * s.blastDmgMult, node.x, node.y, false, false);
+          damageNode(o, 1.5 * s.atkMult * s.blastDmgMult, node.x, node.y, false, false);
         }
       }
     }
@@ -1073,17 +1073,17 @@ window.RB = window.RB || {};
               r.cd = 2.15 / s.spdMult;
               r.recoil = 1.2;
               RB.Audio.shot("sweep");
-              const dmg = 3.8 * s.atkMult * dmgBuff * (1 + s.carrierTwinLv * 0.65);
+              const dmg = 2.6 * s.atkMult * dmgBuff * (1 + s.carrierTwinLv * 0.45);
               const col = r.buffed ? "#a8faff" : "#5ceeff";
-              const count = 5 + s.carrierTwinLv * 2;
-              const spread = 0.85;
+              const count = 3 + s.carrierTwinLv * 2;
+              const spread = 0.72;
               for (let k = 0; k < count; k++) {
                 const a = aimAngle + (k / (count - 1) - 0.5) * spread;
                 addProj({
                   kind: "cutter",
                   x: r.x + Math.cos(a) * 14, y: r.y + Math.sin(a) * 14,
                   vx: Math.cos(a) * 430, vy: Math.sin(a) * 430,
-                  dmg, color: col, r: 12, life: 1.15, pierce: 8, hitIds: new Set(),
+                  dmg, color: col, r: 11, life: 1.05, pierce: 4, hitIds: new Set(),
                 });
               }
             }
@@ -1119,13 +1119,13 @@ window.RB = window.RB || {};
               r.cd = 1.75 / s.spdMult;
               r.recoil = 1.4;
               RB.Audio.shot("nova");
-              const rad = (135 + s.novaSuperLv * 24) * s.blastScale;
+              const rad = (122 + s.novaSuperLv * 18) * s.blastScale;
               addRing({ x: r.x, y: r.y, r: 14, maxR: rad * 0.9, color: "#ff944d", life: 0.95, sides: 6, lw: 2.0 });
               if (RB.state.shake) run.shake = Math.min(3.2, Math.max(run.shake, 1.6));
               for (const o of run.nodes) {
                 if (o.hp > 0 && Math.hypot(o.x - r.x, o.y - r.y) <= rad + o.r) {
-                  o.novaChain = Math.max(o.novaChain, 2 + s.novaSuperLv);
-                  damageNode(o, 4.3 * s.atkMult * dmgBuff * s.blastDmgMult, r.x, r.y, false, true);
+                  o.novaChain = Math.max(o.novaChain, 1 + s.novaSuperLv);
+                  damageNode(o, 2.8 * s.atkMult * dmgBuff * s.blastDmgMult, r.x, r.y, false, true);
                 }
               }
               r.target = null;
@@ -1144,15 +1144,15 @@ window.RB = window.RB || {};
               r.cd = 1.3 / (s.spdMult * (s.titanSynergyMult > 1.5 ? 1.35 : 1));
               r.recoil = 1.25;
               RB.Audio.shot("sweep");
-              const fan = 7;
+              const fan = 5;
               for (let k = 0; k < fan; k++) {
-                const a = aimAngle + (k / (fan - 1) - 0.5) * 0.95;
+                const a = aimAngle + (k / (fan - 1) - 0.5) * 0.85;
                 addProj({
                   kind: "cutter",
                   x: r.x + Math.cos(a) * 20, y: r.y + Math.sin(a) * 20,
-                  vx: Math.cos(a) * 520, vy: Math.sin(a) * 520,
-                  dmg: 8.2 * s.atkMult * dmgBuff * titanMult,
-                  color: "#7df9ff", r: 14, life: 1.05, pierce: 10, hitIds: new Set(),
+                  vx: Math.cos(a) * 500, vy: Math.sin(a) * 500,
+                  dmg: 5.2 * s.atkMult * dmgBuff * titanMult,
+                  color: "#7df9ff", r: 13, life: 1.0, pierce: 6, hitIds: new Set(),
                 });
               }
             }
@@ -1192,8 +1192,8 @@ window.RB = window.RB || {};
                   x: r.x + Math.cos(a) * 24, y: r.y + Math.sin(a) * 24,
                   vx: Math.cos(a) * 380, vy: Math.sin(a) * 380,
                   rot: 0,
-                  dmg: 12.5 * s.atkMult * dmgBuff * dMult,
-                  color: "#ffe08a", r: 16, life: 1.5, pierce: 14, hitIds: new Set(),
+                  dmg: 8.5 * s.atkMult * dmgBuff * dMult,
+                  color: "#ffe08a", r: 15, life: 1.4, pierce: 8, hitIds: new Set(),
                 });
               });
             }
@@ -1349,8 +1349,8 @@ window.RB = window.RB || {};
         if (run.cmdOrbitalTimer <= 0) {
           run.cmdOrbitalTimer = Math.max(0.35, (2.1 - s.cmdOrbitalLv * 0.32) * s.cmdOrbitalCdMult);
           const strikes = [{ x: run.mouse.x, y: run.mouse.y }];
-          for (let ex = 0; ex < s.cmdApocLv * 2; ex++) {
-            const ang = (Math.PI * 2 * ex) / (s.cmdApocLv * 2) + run.clock;
+          for (let ex = 0; ex < s.cmdApocLv; ex++) {
+            const ang = (Math.PI * 2 * ex) / Math.max(1, s.cmdApocLv) + run.clock;
             strikes.push({
               x: Math.max(40, Math.min(run.w - 40, run.mouse.x + Math.cos(ang) * 145)),
               y: Math.max(40, Math.min(run.h - 40, run.mouse.y + Math.sin(ang) * 145)),

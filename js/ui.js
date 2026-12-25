@@ -745,6 +745,8 @@ window.RB = window.RB || {};
     aTab.classList.toggle("pulse-astra", pendingA > 0 && currentTab !== "ascension");
     document.getElementById("badge-astra").textContent = pendingA > 0 ? `+${RB.fmt(pendingA)}` : RB.fmt(st.astra);
 
+    const sTab = document.getElementById("tab-btn-sectors");
+    if (sTab) sTab.classList.toggle("pulse-tab", st.selectedSector < st.maxSector && currentTab !== "sectors");
     document.getElementById("badge-sectors").textContent = `${st.maxSector + 1}/${RB.SECTORS.length}`;
     document.getElementById("badge-mods").textContent = `${(st.equippedModules || []).length}/${RB.getMaxModuleSlots()}`;
     document.getElementById("badge-chal").textContent = `${Object.keys(st.completedChallenges || {}).length}/${RB.CHALLENGES.length}`;
