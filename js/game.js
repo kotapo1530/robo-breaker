@@ -48,6 +48,7 @@ window.RB = window.RB || {};
     gems: [],
     projectiles: [],
     beams: [],
+    thunders: [],
     wells: [],
     sweeps: [],
     orbitals: [],
@@ -215,6 +216,11 @@ window.RB = window.RB || {};
     run.beams.push(b);
   }
 
+  function addThunder(tb) {
+    if (run.thunders.length >= 44) run.thunders.shift();
+    run.thunders.push({ maxLife: tb.life || 0.46, seed: Math.random() * 100, ...tb });
+  }
+
   function addFloat(f, important = false) {
     if (!important && run.floats.length >= 8) return;
     if (run.floats.length >= 14) run.floats.shift();
@@ -309,6 +315,7 @@ window.RB = window.RB || {};
     run.gems = [];
     run.projectiles = [];
     run.beams = [];
+    run.thunders = [];
     run.wells = [];
     run.sweeps = [];
     run.orbitals = [];
@@ -582,14 +589,14 @@ window.RB = window.RB || {};
         .sort((a, b) => Math.hypot(a.x - node.x, a.y - node.y) - Math.hypot(b.x - node.x, b.y - node.y))
         .slice(0, s.chainCount);
       for (const t of targets) {
-        addBeam({ kind: "arc", x1: node.x, y1: node.y, x2: t.x, y2: t.y, color: "#7df9ff", life: 0.9, width: 1.5 });
+        addThunder({ x1: node.x, y1: node.y, x2: t.x, y2: t.y, color: "#5ceeff", life: 0.28, maxLife: 0.28, width: 1.8 });
         damageNode(t, amount * 0.55 * s.chainDmgMult, node.x, node.y, false, false);
         if (s.forkChainLv > 0) {
           const forks = run.nodes
             .filter(f => f !== node && f !== t && f.hp > 0 && Math.hypot(f.x - t.x, f.y - t.y) < 120)
             .slice(0, s.forkChainLv);
           for (const fk of forks) {
-            addBeam({ kind: "arc", x1: t.x, y1: t.y, x2: fk.x, y2: fk.y, color: "#b3f7ff", life: 0.75, width: 1.2 });
+            addThunder({ x1: t.x, y1: t.y, x2: fk.x, y2: fk.y, color: "#b3f7ff", life: 0.24, maxLife: 0.24, width: 1.4 });
             damageNode(fk, amount * 0.28 * s.chainDmgMult, t.x, t.y, false, false);
           }
         }
@@ -705,8 +712,8 @@ window.RB = window.RB || {};
           targets: nextTargets,
           dmg: 2.4 * s.atkMult * s.blastDmgMult,
           color: "#ffe45e",
-          timer: 0.10,
-          maxTimer: 0.10,
+          timer: 0.16,
+          maxTimer: 0.16,
           passChain: node.novaChain - 1,
           seed: Math.random() * 100,
         });
@@ -1181,10 +1188,9 @@ window.RB = window.RB || {};
               if (hitList.length > 0) {
                 for (const o of hitList) {
                   o.novaChain = Math.max(o.novaChain, 1 + s.novaSuperLv);
-                  addBeam({
-                    kind: "thunder",
+                  addThunder({
                     x1: r.x, y1: r.y, x2: o.x, y2: o.y,
-                    color: "#ffe45e", life: 1.0, width: 2.3, seed: Math.random() * 100,
+                    color: "#ffe45e", life: 0.50, maxLife: 0.50, width: 3.0,
                   });
                   damageNode(o, 4.4 * s.atkMult * dmgBuff * (1 + s.novaSuperLv * 0.45) * s.blastDmgMult, r.x, r.y, false, true);
                 }
@@ -1266,7 +1272,7 @@ window.RB = window.RB || {};
               for (const o of run.nodes) {
                 if (o.hp > 0 && Math.hypot(o.x - t.x, o.y - t.y) <= nRad + o.r) {
                   o.novaChain = Math.max(o.novaChain, 3);
-                  if (bolts++ < 6) addBeam({ kind: "thunder", x1: r.x, y1: r.y, x2: o.x, y2: o.y, color: "#ffe45e", life: 1.0, width: 2.2, seed: Math.random() * 100 });
+                  if (bolts++ < 6) addThunder({ x1: r.x, y1: r.y, x2: o.x, y2: o.y, color: "#ffe45e", life: 0.52, maxLife: 0.52, width: 3.1 });
                   damageNode(o, 7.5 * s.atkMult * dmgBuff * dMult * s.blastDmgMult, t.x, t.y, false, true);
                 }
               }
@@ -1520,10 +1526,9 @@ window.RB = window.RB || {};
               if (db.passChain && db.passChain > 0) {
                 n.novaChain = Math.max(n.novaChain, db.passChain);
               }
-              addBeam({
-                kind: "thunder",
+              addThunder({
                 x1: db.x, y1: db.y, x2: n.x, y2: n.y,
-                color: "#7df9ff", life: 1.0, width: 2.1, seed: Math.random() * 100,
+                color: "#7df9ff", life: 0.46, maxLife: 0.46, width: 2.8,
               });
               for (let sp = 0; sp < 3; sp++) {
                 const a = Math.random() * Math.PI * 2;
@@ -1774,8 +1779,13 @@ window.RB = window.RB || {};
     }
 
     for (let i = run.beams.length - 1; i >= 0; i--) {
-      run.beams[i].life -= scaledDt * (run.beams[i].kind === "thunder" ? 6.2 : 11);
+      run.beams[i].life -= scaledDt * 11;
       if (run.beams[i].life <= 0) run.beams.splice(i, 1);
+    }
+    // 雷撃専用タイマー：倍速モードでも一瞬で消えず、約0.45〜0.50秒間バチッと目で追える！
+    for (let i = run.thunders.length - 1; i >= 0; i--) {
+      run.thunders[i].life -= dt;
+      if (run.thunders[i].life <= 0) run.thunders.splice(i, 1);
     }
     for (let i = run.particles.length - 1; i >= 0; i--) {
       const p = run.particles[i];
@@ -2114,17 +2124,18 @@ window.RB = window.RB || {};
       c2d.restore();
     }
 
-    // 鋭いジグザグ稲妻（枝分かれ付き・白芯＋電撃発光）描画ヘルパー
-    function drawThunderBolt(x1, y1, x2, y2, color, width, seed, alpha) {
+    // 鋭いジグザグ稲妻（二重発光＋枝分かれ＋着弾閃光スター・しっかり目で追える雷撃演出！）
+    function drawThunderBolt(x1, y1, x2, y2, color, width, seed, alpha, drawHitStar = true) {
       const dx = x2 - x1, dy = y2 - y1;
       const len = Math.hypot(dx, dy) || 1;
       const nx = -dy / len, ny = dx / len;
-      const segs = 5;
+      const segs = 6;
       const pts = [{ x: x1, y: y1 }];
-      const amp = Math.min(18, Math.max(7, len * 0.12));
+      const amp = Math.min(22, Math.max(9, len * 0.14));
+      const snapTick = Math.floor(run.clock * 20);
       for (let s = 1; s < segs; s++) {
         const t = s / segs;
-        const j = Math.sin(seed * 13.7 + s * 4.9 + run.clock * 48) * amp;
+        const j = Math.sin(seed * 13.7 + s * 5.3 + snapTick * 1.9) * amp;
         pts.push({ x: x1 + dx * t + nx * j, y: y1 + dy * t + ny * j });
       }
       pts.push({ x: x2, y: y2 });
@@ -2132,40 +2143,64 @@ window.RB = window.RB || {};
       c2d.save();
       c2d.lineCap = "round";
       c2d.lineJoin = "round";
-      // 外側の雷発光
-      c2d.globalAlpha = Math.max(0, alpha * 0.85);
+
+      // 1層目：広い電撃オーラ発光
+      c2d.globalAlpha = Math.max(0, alpha * 0.36);
       c2d.strokeStyle = color;
-      c2d.lineWidth = width * 2.5;
+      c2d.lineWidth = width * 4.4;
       c2d.beginPath();
       c2d.moveTo(pts[0].x, pts[0].y);
       for (let s = 1; s < pts.length; s++) c2d.lineTo(pts[s].x, pts[s].y);
       c2d.stroke();
 
-      // 中央から伸びる小さな枝稲妻
-      const mid = pts[2];
-      const forkA = Math.atan2(dy, dx) + (Math.sin(seed * 7.1) > 0 ? 0.65 : -0.65);
-      const fLen = Math.min(24, len * 0.28);
-      c2d.lineWidth = width * 1.1;
+      // 2層目：クッキリ稲妻ボディ＋枝分かれ2本
+      c2d.globalAlpha = Math.max(0, alpha * 0.92);
+      c2d.strokeStyle = color;
+      c2d.lineWidth = width * 2.1;
       c2d.beginPath();
-      c2d.moveTo(mid.x, mid.y);
-      c2d.lineTo(mid.x + Math.cos(forkA) * fLen, mid.y + Math.sin(forkA) * fLen);
+      c2d.moveTo(pts[0].x, pts[0].y);
+      for (let s = 1; s < pts.length; s++) c2d.lineTo(pts[s].x, pts[s].y);
       c2d.stroke();
 
-      // 中心の鋭い純白コア
+      for (const idx of [2, 4]) {
+        const mid = pts[idx];
+        if (!mid) continue;
+        const forkA = Math.atan2(dy, dx) + ((idx === 2 ? 1 : -1) * (Math.sin(seed * 7.1 + idx) > 0 ? 0.65 : -0.65));
+        const fLen = Math.min(30, len * 0.30);
+        c2d.lineWidth = width * 1.15;
+        c2d.beginPath();
+        c2d.moveTo(mid.x, mid.y);
+        c2d.lineTo(mid.x + Math.cos(forkA) * fLen * 0.55, mid.y + Math.sin(forkA) * fLen * 0.55);
+        c2d.lineTo(mid.x + Math.cos(forkA + 0.3) * fLen, mid.y + Math.sin(forkA + 0.3) * fLen);
+        c2d.stroke();
+      }
+
+      // 3層目：中心の鋭い純白コア
       c2d.globalAlpha = Math.max(0, alpha);
       c2d.strokeStyle = "#ffffff";
-      c2d.lineWidth = Math.max(0.9, width * 0.85);
+      c2d.lineWidth = Math.max(1.2, width * 1.0);
       c2d.beginPath();
       c2d.moveTo(pts[0].x, pts[0].y);
       for (let s = 1; s < pts.length; s++) c2d.lineTo(pts[s].x, pts[s].y);
       c2d.stroke();
+
+      // 着弾点の鋭い電撃クロス閃光
+      if (drawHitStar) {
+        const sr = (7 + width * 2.2) * alpha;
+        c2d.strokeStyle = "#ffffff";
+        c2d.lineWidth = 1.6;
+        c2d.beginPath();
+        c2d.moveTo(x2 - sr, y2); c2d.lineTo(x2 + sr, y2);
+        c2d.moveTo(x2, y2 - sr); c2d.lineTo(x2, y2 + sr);
+        c2d.stroke();
+      }
       c2d.restore();
     }
 
-    // 爆弾コア＆雷撃連鎖の可視化（爆弾は広がる爆風円、雷撃は敵から敵へパチッと走る稲妻！）
+    // 爆弾コア＆雷撃連鎖の可視化（爆弾は放射スパーク、雷撃は敵から敵へ走る太く鮮やかな稲妻！）
     for (const db of run.delayedBlasts) {
       const maxT = db.maxTimer || 0.16;
-      const prog = Math.max(0.08, Math.min(1, 1 - db.timer / maxT));
+      const prog = Math.max(0.12, Math.min(1, 1 - db.timer / maxT));
       if (db.kind === "thunder") {
         const tgts = db.targets || [];
         for (let ti = 0; ti < tgts.length; ti++) {
@@ -2173,7 +2208,7 @@ window.RB = window.RB || {};
           if (!n || n.hp <= 0) continue;
           const tx = db.x + (n.x - db.x) * prog;
           const ty = db.y + (n.y - db.y) * prog;
-          drawThunderBolt(db.x, db.y, tx, ty, "#ffe45e", 2.0, (db.seed || 1) + ti * 3.1, 0.95);
+          drawThunderBolt(db.x, db.y, tx, ty, "#ffe45e", 2.8, (db.seed || 1) + ti * 3.1, 1.0, prog > 0.75);
         }
         continue;
       }
@@ -2502,6 +2537,13 @@ window.RB = window.RB || {};
       }
     }
     c2d.globalAlpha = 1;
+
+    // 雷撃専用レイヤー：敵の上・ロボの直下に最優先でハッキリ描画（前半55%はフル輝度で維持！）
+    for (const tb of run.thunders) {
+      const ratio = Math.max(0, tb.life / (tb.maxLife || 0.46));
+      const al = ratio > 0.45 ? 1.0 : ratio / 0.45;
+      drawThunderBolt(tb.x1, tb.y1, tb.x2, tb.y2, tb.color, tb.width || 2.8, tb.seed, al, true);
+    }
 
     for (const r of run.robots) drawRobot(r);
 
