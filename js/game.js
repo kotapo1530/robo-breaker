@@ -426,7 +426,7 @@ window.RB = window.RB || {};
       split:      { r: 21, hp: 24.0, sh: 0,   color: "#22e698", bits: 8,   cores: 0, sides: 8 },
       gold:       { r: 19, hp: 36.0, sh: 0,   color: "#ffbe3b", bits: 18,  cores: 0, sides: 4 },
       runner:     { r: 16, hp: 28.0, sh: 0,   color: "#ffe055", bits: 40,  cores: 0, sides: 3 },
-      shield:     { r: 21, hp: 34.0, sh: 48,  color: "#38b6ff", bits: 26,  cores: 0, sides: 6 },
+      shield:     { r: 21, hp: 34.0, sh: 48,  color: "#ff5c5c", bits: 26,  cores: 0, sides: 6 },
       bomb:       { r: 18, hp: 20.0, sh: 0,   color: "#ff6b2b", bits: 13,  cores: 0, sides: 0 },
       healer:     { r: 19, hp: 34.0, sh: 0,   color: "#38f294", bits: 28,  cores: 0, sides: 4 },
       phantom:    { r: 17, hp: 30.0, sh: 0,   color: "#a78bfa", bits: 32,  cores: 0, sides: 4 },
@@ -1938,46 +1938,6 @@ window.RB = window.RB || {};
       c2d.beginPath(); c2d.moveTo(0, y); c2d.lineTo(run.w, y); c2d.stroke();
     }
 
-    // ブラックホール重力レンズ（ベタ塗り紫円を廃止→漆黒イベントホライズン＋繊細な白/シアン降着円盤＆光ストリーク）
-    for (const w of run.wells) {
-      const a = Math.min(1, w.life * 1.4);
-      c2d.save();
-      c2d.translate(w.x, w.y);
-
-      // 吸い込まれる極細の光ストリーク（重力引っ張りの視覚化）
-      c2d.strokeStyle = "rgba(180, 238, 255, 0.42)";
-      c2d.lineWidth = 1.2;
-      c2d.globalAlpha = a;
-      for (let k = 0; k < 8; k++) {
-        const ang = run.clock * 1.8 + (Math.PI * 2 * k) / 8;
-        const phase = (run.clock * 1.5 + k * 0.37) % 1;
-        const rOut = w.r * (1 - phase * 0.78);
-        const rIn = Math.max(18, rOut - 26);
-        c2d.beginPath();
-        c2d.moveTo(Math.cos(ang) * rOut, Math.sin(ang) * rOut);
-        c2d.lineTo(Math.cos(ang + 0.16) * rIn, Math.sin(ang + 0.16) * rIn);
-        c2d.stroke();
-      }
-
-      // 回転する細い降着円盤アーク
-      c2d.rotate(run.clock * 3.8);
-      for (let k = 0; k < 3; k++) {
-        const rr = 24 + k * 14;
-        c2d.strokeStyle = k === 0 ? "#ffffff" : k === 1 ? "#7df9ff" : "rgba(120, 185, 255, 0.55)";
-        c2d.lineWidth = k === 0 ? 1.8 : 1.2;
-        c2d.beginPath(); c2d.arc(0, 0, rr, k * 2.1, k * 2.1 + 1.8); c2d.stroke();
-        c2d.beginPath(); c2d.arc(0, 0, rr, k * 2.1 + Math.PI, k * 2.1 + Math.PI + 1.5); c2d.stroke();
-      }
-
-      // 漆黒の事象の地平面＋極細の白フォトンリング
-      c2d.fillStyle = "#020308";
-      c2d.beginPath(); c2d.arc(0, 0, 16, 0, Math.PI * 2); c2d.fill();
-      c2d.strokeStyle = "rgba(235, 250, 255, 0.92)";
-      c2d.lineWidth = 1.6;
-      c2d.beginPath(); c2d.arc(0, 0, 17, 0, Math.PI * 2); c2d.stroke();
-      c2d.restore();
-    }
-
     // 集結余韻リング（黄色い蜘蛛の巣リンク線を廃止→上品な極細シアン照準のみ）
     if (run.rally && run.active && !(run.mouse.inside && run.mouse.down)) {
       const p = run.rally;
@@ -2021,26 +1981,6 @@ window.RB = window.RB || {};
       c2d.globalAlpha = 0.75;
       c2d.fillRect(g.x - 1, g.y - 1, 2, 2);
       c2d.globalAlpha = 1;
-    }
-
-    // 軌道精密ターゲット着弾（縦に画面を塞ぐ太棒を廃止→収束する六角ロックオン照準＋十字閃光！）
-    for (const ob of run.orbitals) {
-      const ratio = ob.life / ob.maxLife;
-      c2d.save();
-      c2d.translate(ob.x, ob.y);
-      c2d.rotate((1 - ratio) * 1.4);
-      c2d.strokeStyle = `rgba(140, 248, 255, ${0.88 * ratio})`;
-      c2d.lineWidth = 1.8;
-      drawPoly(0, 0, ob.r * (0.28 + 0.72 * ratio), 6, 0);
-      c2d.stroke();
-      const cs = 16 * ratio;
-      c2d.strokeStyle = `rgba(255, 255, 255, ${0.92 * ratio})`;
-      c2d.lineWidth = 1.6;
-      c2d.beginPath();
-      c2d.moveTo(-cs, 0); c2d.lineTo(cs, 0);
-      c2d.moveTo(0, -cs); c2d.lineTo(0, cs);
-      c2d.stroke();
-      c2d.restore();
     }
 
     // 極細トレーサー・ジグザグ電撃アーク・瞬歩斬撃（太いレーザー棒なし！）
@@ -2118,12 +2058,11 @@ window.RB = window.RB || {};
         }
       }
 
-      // シールドバリアリング
+      // シールド装甲枠（丸い青い泡ではなく、敵だとわかるシャープな六角装甲リム）
       if (n.shield > 0) {
-        c2d.strokeStyle = "#5ceeff";
-        c2d.lineWidth = 2.6;
-        c2d.beginPath();
-        c2d.arc(n.x, n.y, rad + 6, n.rot, n.rot + Math.PI * 2 * (n.shield / n.maxShield));
+        c2d.strokeStyle = "#e2e8f0";
+        c2d.lineWidth = 2.0;
+        drawPoly(n.x, n.y, rad + 5, 6, n.rot);
         c2d.stroke();
       }
 
