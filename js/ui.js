@@ -182,6 +182,7 @@ window.RB = window.RB || {};
 
       const el = document.createElement("div");
       el.className = "skill-node";
+      el.dataset.nodeId = n.id;
       if (isRoot) el.classList.add("root-node");
       if (layer === "quantum") el.classList.add("quanta-node");
       if (layer === "ascension") el.classList.add("astra-node");
@@ -257,9 +258,28 @@ window.RB = window.RB || {};
       document.getElementById("tech-progress").textContent = `${visibleCount} / ${list.length}`;
     }
 
-    if (hovered) showTooltip(hovered.node, hovered.layer, false);
+    if (hovered && hovered.layer === layer) showTooltip(hovered.node, hovered.layer, false);
     else if (touchSelected && touchSelected.layer === layer) showTooltip(touchSelected.node, touchSelected.layer, true);
     lastBought = null;
+  }
+
+  function refreshTreeAffordability(layer) {
+    const RB = window.RB;
+    const meta = RB.getTreeMeta(layer);
+    const nodesId = layer === "quantum" ? "quantum-nodes" : layer === "ascension" ? "ascension-nodes" : "tech-nodes";
+    const nodesEl = document.getElementById(nodesId);
+    if (!nodesEl) return;
+    nodesEl.querySelectorAll(".skill-node").forEach(el => {
+      const id = el.dataset.nodeId;
+      const n = meta.map[id];
+      if (!n || !n.parent) return;
+      const cur = meta.getLv(n.id);
+      const isMax = cur >= n.max;
+      el.classList.toggle("maxed", isMax);
+      el.classList.toggle("can-buy", !isMax && RB.canAfford(n, layer));
+    });
+    if (hovered && hovered.layer === layer) showTooltip(hovered.node, hovered.layer, false);
+    else if (touchSelected && touchSelected.layer === layer) showTooltip(touchSelected.node, touchSelected.layer, true);
   }
 
   function showTooltip(n, layer, forTouch = false) {
@@ -399,6 +419,8 @@ window.RB = window.RB || {};
         RB.state.cycleBits = 0;
         RB.state.levels = { root: 1 };
         seenSets.tech.clear();
+        hovered = null;
+        clearTouchSelection();
 
         RB.saveState();
         RB.Audio.reboot();
@@ -451,6 +473,8 @@ window.RB = window.RB || {};
         RB.state.qLevels = { q_root: 1 };
         seenSets.tech.clear();
         seenSets.quantum.clear();
+        hovered = null;
+        clearTouchSelection();
 
         RB.saveState();
         RB.Audio.reboot();
@@ -523,7 +547,7 @@ window.RB = window.RB || {};
     const RB = window.RB;
     const st = RB.state;
     const maxSlots = RB.getMaxModuleSlots();
-    st.equippedModules = (st.equippedModules || []).filter(id => RB.MODULE_MAP[id]).slice(0, maxSlots);
+    st.equippedModules = [...new Set((st.equippedModules || []).filter(id => RB.MODULE_MAP[id]))].slice(0, maxSlots);
 
     document.getElementById("loadout-head-title").textContent = `${RB.t("loadoutTitle")} (${st.equippedModules.length} / ${maxSlots})`;
     document.getElementById("loadout-head-sub").textContent = RB.t("loadoutSub");
@@ -757,8 +781,6 @@ window.RB = window.RB || {};
     document.getElementById("ui-squad").textContent = s.totalUnits + RB.t("unitSuffix");
     document.getElementById("ui-bits").textContent = RB.fmt(st.bits);
     document.getElementById("ui-cores").textContent = RB.fmt(st.cores);
-    document.getElementById("ui-quanta").textContent = RB.fmt(st.quanta);
-    document.getElementById("ui-astra").textContent = RB.fmt(st.astra);
 
     document.getElementById("pill-cores").classList.toggle("hidden", !(st.cores > 0 || RB.lv("core_unlock") > 0));
     const pendingQ = RB.calcPendingQuanta();
@@ -816,6 +838,7 @@ window.RB = window.RB || {};
     }
 
     const spdBtn = document.getElementById("btn-speed");
+    if (!Number.isFinite(st.speed) || st.speed < 1) st.speed = 1;
     if (st.speed > s.maxSpeed) st.speed = s.maxSpeed;
     spdBtn.innerHTML = `${RB.icon("speed")} ${st.speed}x`;
     spdBtn.classList.toggle("gold", st.speed > 1);
@@ -905,7 +928,7 @@ window.RB = window.RB || {};
   function openSettingsModal() {
     const RB = window.RB;
     const st = RB.state;
-    const sec = Math.floor((Date.now() - st.startTime) / 1000);
+    const sec = Math.max(0, Math.floor((Date.now() - st.startTime) / 1000));
     const m = Math.floor(sec / 60), s = sec % 60;
     document.getElementById("set-title").textContent = RB.t("settingsTitle");
     document.getElementById("set-lbl-bgm-vol").textContent = RB.t("bgmVolLabel");
@@ -944,17 +967,26 @@ window.RB = window.RB || {};
 
   function wipeAllSave() {
     const RB = window.RB;
-    if (!confirm(RB.t("resetConfirm"))) return;
-    RB.state = RB.createInitialState();
-    RB.saveState();
-    seenSets.tech.clear();
-    seenSets.quantum.clear();
-    seenSets.ascension.clear();
-    document.getElementById("modal-settings").classList.remove("show");
-    document.getElementById("modal-clear").classList.remove("show");
-    applyStaticLabels();
-    switchScreen("hub");
-    switchTab("tech");
+    openConfirmModal(
+      RB.t("resetBtn"),
+      RB.t("resetConfirm"),
+      RB.t("resetBtn"),
+      () => {
+        if (RB.Game && RB.Game.abortRun) RB.Game.abortRun();
+        RB.state = RB.createInitialState();
+        RB.saveState();
+        seenSets.tech.clear();
+        seenSets.quantum.clear();
+        seenSets.ascension.clear();
+        hovered = null;
+        clearTouchSelection();
+        document.getElementById("modal-settings").classList.remove("show");
+        document.getElementById("modal-clear").classList.remove("show");
+        applyStaticLabels();
+        switchScreen("hub");
+        switchTab("tech");
+      }
+    );
   }
 
   function init() {
@@ -972,7 +1004,10 @@ window.RB = window.RB || {};
 
     // 起動＆戦闘ボタン（Eventオブジェクト誤渡し防止のためラムダで包む）
     document.getElementById("btn-start-run").addEventListener("click", () => RB.Game.startRun(null));
-    document.getElementById("btn-replay-now").addEventListener("click", () => RB.Game.startRun(RB.Game.run.activeChallenge || null));
+    document.getElementById("btn-replay-now").addEventListener("click", () => {
+      const chal = RB.Game.run.challengeClearedNow ? null : (RB.Game.run.activeChallenge || null);
+      RB.Game.startRun(chal);
+    });
     document.getElementById("btn-next-sector").addEventListener("click", () => {
       const next = RB.Game.run.unlockedNewSector;
       if (next) {
@@ -1034,14 +1069,18 @@ window.RB = window.RB || {};
     // トップバー設定＆リアルタイム音量ミキサー
     document.getElementById("btn-sfx").addEventListener("click", () => {
       RB.state.sfx = !RB.state.sfx;
+      if (RB.state.sfx && RB.state.sfxVol <= 0.001) RB.state.sfxVol = 0.35;
       RB.saveState();
       if (RB.state.sfx) RB.Audio.preloadSfx();
+      RB.Audio.syncVolumes();
       updateTopBar();
     });
     document.getElementById("btn-bgm").addEventListener("click", () => {
       RB.state.bgm = !RB.state.bgm;
+      if (RB.state.bgm && RB.state.bgmVol <= 0.001) RB.state.bgmVol = 0.5;
       RB.Audio.unlockAudio();
       RB.saveState();
+      RB.Audio.syncVolumes();
       RB.Audio.syncBgm();
       updateTopBar();
     });
@@ -1077,7 +1116,7 @@ window.RB = window.RB || {};
 
     // 設定モーダル内ボタン
     document.getElementById("set-btn-crt").addEventListener("click", () => { RB.state.crt = !RB.state.crt; RB.saveState(); updateTopBar(); openSettingsModal(); });
-    document.getElementById("set-btn-shake").addEventListener("click", () => { RB.state.shake = !RB.state.shake; RB.saveState(); updateTopBar(); openSettingsModal(); });
+    document.getElementById("set-btn-shake").addEventListener("click", () => { RB.state.shake = !RB.state.shake; RB.Game.run.shake = 0; RB.saveState(); updateTopBar(); openSettingsModal(); });
     document.getElementById("set-btn-lang").addEventListener("click", () => {
       RB.state.lang = RB.state.lang === "ja" ? "en" : "ja";
       RB.saveState();
@@ -1110,9 +1149,15 @@ window.RB = window.RB || {};
       RB.saveState(); checkAchievements(); updateTopBar(); if (currentScreen === "hub") switchTab(currentTab);
     });
 
-    // SPACEキーでテンポ良く出撃＆帰還
+    // SPACEキーでテンポ良く出撃＆帰還、ESCでモーダルを閉じる
     window.addEventListener("keydown", e => {
-      if (e.code !== "Space") return;
+      if (e.code === "Escape") {
+        if (document.getElementById("modal-confirm").classList.contains("show")) closeConfirmModal();
+        else if (document.getElementById("modal-settings").classList.contains("show")) document.getElementById("modal-settings").classList.remove("show");
+        else if (mixerEl.classList.contains("show")) mixerEl.classList.remove("show");
+        return;
+      }
+      if (e.code !== "Space" || e.repeat) return;
       if (document.querySelector(".modal-backdrop.show")) return;
       e.preventDefault();
       if (currentScreen === "hub") RB.Game.startRun(null);
@@ -1123,7 +1168,8 @@ window.RB = window.RB || {};
       if (currentScreen === "play") RB.Game.resizeCanvas();
     });
 
-    // 量子マイニング（ハブ画面中の自動放置採掘）
+    // 量子マイニング（ハブ画面中の自動放置採掘：DOMを再構築せず購入可能状態だけ軽量更新！）
+    let passiveTick = 0;
     setInterval(() => {
       if (currentScreen !== "hub") return;
       const s = RB.getStats();
@@ -1132,22 +1178,33 @@ window.RB = window.RB || {};
         RB.state.bits += gain;
         RB.state.cycleBits += gain;
         RB.state.lifetimeBits += gain;
+        passiveTick++;
+        if (passiveTick % 5 === 0) {
+          RB.saveState();
+          checkAchievements();
+        }
         updateTopBar();
-        if (currentTab === "tech") renderTree("tech");
+        if (currentTab === "tech") refreshTreeAffordability("tech");
         else if (currentTab === "quantum") renderRebootBox();
       }
     }, 1000);
 
-    // メインゲームループ
+    // メインゲームループ（例外で停止しない安全設計＋負dt防止）
     let lastTs = performance.now();
     function frame(ts) {
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
-      lastTs = ts;
-      if (currentScreen === "play") {
-        RB.Game.updateRun(dt);
-        RB.Game.renderRun();
-      }
       requestAnimationFrame(frame);
+      const dt = Number.isFinite(ts) ? Math.max(0, Math.min(0.05, (ts - lastTs) / 1000)) : 0;
+      if (Number.isFinite(ts)) lastTs = ts;
+      if (currentScreen === "play") {
+        try {
+          if (!document.querySelector(".modal-backdrop.show")) {
+            RB.Game.updateRun(dt);
+          }
+          RB.Game.renderRun();
+        } catch (err) {
+          console.error("[ROBO BREAKER loop error]", err);
+        }
+      }
     }
 
     // ロゴ・アイコン初期差し込み

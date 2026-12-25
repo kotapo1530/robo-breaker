@@ -138,7 +138,7 @@ window.RB = window.RB || {};
     {
       id: "m_glass", icon: "explosion", reqText: { ja: "Sector 3到達", en: "Reach Sector 3" }, unlock: s => s.maxSector >= 2,
       name: { ja: "GLASS CANNON", en: "GLASS CANNON" },
-      desc: { ja: "キル時間延長を封印する代わりに、全部隊と司令官の攻撃力を大幅倍増！", en: "Disables kill-time extension in exchange for raw 2.3x total damage." },
+      desc: { ja: "キル時間延長を封印する代わりに、全部隊と司令官の攻撃力を大幅強化！", en: "Disables kill-time extension in exchange for raw 1.5x total damage." },
       eff: { ja: "全ダメージ ×1.5 / 時間延長OFF", en: "All DMG x1.5 / No Kill-Time" },
     },
     {
@@ -150,8 +150,8 @@ window.RB = window.RB || {};
     {
       id: "m_blade", icon: "warp", reqText: { ja: "Sector 4到達", en: "Reach Sector 4" }, unlock: s => s.maxSector >= 3,
       name: { ja: "BLADE DANCER", en: "BLADE DANCER" },
-      desc: { ja: "バーサーカーとストライカーの速度・ワープ連斬回数を大幅強化。", en: "Boosts Berserker/Striker speed and adds +3 Blink Chain slashes." },
-      eff: { ja: "近接＆ワープ連斬 +3 / 速度+35%", en: "+3 Blink Chains / +35% Spd" },
+      desc: { ja: "バーサーカーとストライカーの速度・ワープ連斬回数を強化。", en: "Boosts squad speed (+12%) and adds +2 Blink Chain slashes." },
+      eff: { ja: "ワープ連斬 +2 / 速度 +12%", en: "+2 Blink Chains / +12% Spd" },
     },
     {
       id: "m_orbital", icon: "orbital", reqText: { ja: "Sector 4到達", en: "Reach Sector 4" }, unlock: s => s.maxSector >= 3,
@@ -168,19 +168,19 @@ window.RB = window.RB || {};
     {
       id: "m_chain", icon: "bomb", reqText: { ja: "量子転生 1回", en: "1 Quantum Reboot" }, unlock: s => s.reboots >= 1,
       name: { ja: "CHAIN REACTOR", en: "CHAIN REACTOR" },
-      desc: { ja: "爆弾コア・ノヴァ誘爆・電撃チェインの威力を×2.4倍にする爆破特化。", en: "Multiplies Bomb Core, Nova chain, and lightning chain damage by 2.4x." },
-      eff: { ja: "全連鎖＆爆破威力 ×1.45", en: "All Chain & Blast DMG x1.45" },
+      desc: { ja: "爆弾コア・雷撃連鎖・電撃チェインの威力を強化する連鎖爆破特化。", en: "Boosts Bomb Core, Thunder Chain, and lightning chain damage." },
+      eff: { ja: "爆弾＆雷撃 ×1.45 / 爆風 ×1.35", en: "Bomb & Chain x1.45 / Blast x1.35" },
     },
     {
       id: "m_siphon", icon: "quanta", reqText: { ja: "Sector 5到達", en: "Reach Sector 5" }, unlock: s => s.maxSector >= 4,
       name: { ja: "QUANTUM SIPHON", en: "QUANTUM SIPHON" },
-      desc: { ja: "量子転生＆BOSSドロップで得られるQUANTA獲得量を+80%増加！", en: "Increases all QUANTA earned from Reboots and Bosses by +80%." },
+      desc: { ja: "量子転生＆BOSSドロップで得られるQUANTA獲得量を+40%増加！", en: "Increases all QUANTA earned from Reboots and Bosses by +40%." },
       eff: { ja: "QUANTA獲得 ×1.4", en: "QUANTA Gain x1.4" },
     },
     {
       id: "m_core_tap", icon: "core", reqText: { ja: "Sector 5到達", en: "Reach Sector 5" }, unlock: s => s.maxSector >= 4,
       name: { ja: "CORE EXTRACTOR", en: "CORE EXTRACTOR" },
-      desc: { ja: "CORESドロップ量を×2.5倍にし、コア結晶ノードの出現率を上げる。", en: "Multiplies CORES dropped by 2.5x and increases Core Node spawns." },
+      desc: { ja: "CORESドロップ量を×1.5倍にし、コア結晶ノードの出現率を大きく上げる。", en: "Multiplies CORES dropped by 1.5x and increases Core Node spawns." },
       eff: { ja: "CORES獲得 ×1.5 / 出現UP", en: "CORES x1.5 / More Core Nodes" },
     },
     {
@@ -192,19 +192,19 @@ window.RB = window.RB || {};
     {
       id: "m_titan_sync", icon: "titan", reqText: { ja: "Sector 7到達", en: "Reach Sector 7" }, unlock: s => s.maxSector >= 6,
       name: { ja: "TITAN SYNERGY", en: "TITAN SYNERGY" },
-      desc: { ja: "OMEGA TITAN と SOLAR DREADNOUGHT の攻撃力＆攻撃速度を2倍に！", en: "Doubles damage and fire rate of Omega Titan & Solar Dreadnought!" },
+      desc: { ja: "OMEGA TITAN と SOLAR DREADNOUGHT の攻撃力＆攻撃速度を大きく強化！", en: "Boosts damage and fire rate of Omega Titan & Solar Dreadnought!" },
       eff: { ja: "合体決戦機 火力＆速度 ×1.45", en: "Flagship Mechs x1.45 DMG & Spd" },
     },
     {
       id: "m_astra_siphon", icon: "astra", reqText: { ja: "アセンション 1回", en: "1 Ascension" }, unlock: s => s.ascensions >= 1,
       name: { ja: "STELLAR HARVESTER", en: "STELLAR HARVESTER" },
-      desc: { ja: "星域アセンション＆高セクターBOSSからのASTRA獲得量を×2.0倍！", en: "Doubles all ASTRA earned from Ascensions and Boss drops!" },
+      desc: { ja: "星域アセンション＆高セクターBOSSからのASTRA獲得量を×1.4倍！", en: "Increases all ASTRA earned from Ascensions and Boss drops by x1.4!" },
       eff: { ja: "ASTRA獲得 ×1.4", en: "ASTRA Gain x1.4" },
     },
     {
       id: "m_omega_core", icon: "crown", reqText: { ja: "実績 25個達成", en: "25 Achievements" }, unlock: s => Object.keys(s.achievements).length >= 25,
       name: { ja: "OMEGA HARMONIC", en: "OMEGA HARMONIC" },
-      desc: { ja: "万能の伝説モジュール。全ダメージ・全BITS・全CORESをまとめて×2.0倍！", en: "Legendary all-rounder: doubles all Damage, BITS, and CORES!" },
+      desc: { ja: "万能の伝説モジュール。全ダメージ・全BITS・全CORESをまとめて×1.35倍！", en: "Legendary all-rounder: boosts all Damage, BITS, and CORES by x1.35!" },
       eff: { ja: "全火力・BITS・CORES ×1.35", en: "All DMG, BITS & CORES x1.35" },
     },
   ];
@@ -422,7 +422,7 @@ window.RB = window.RB || {};
       id: "sniper_pierce", parent: "sniper", gx: -1, gy: -3, max: 4, icon: "bolt", robo: true,
       name: { ja: "貫通レールガン", en: "PIERCING RAIL" },
       desc: { ja: "スナイパーのビームが一直線上の全敵を貫通し、威力が跳ね上がる。", en: "Sniper beams pierce all enemies in a line with multiplied damage." },
-      effect: l => l === 0 ? { ja: "未強化", en: "Base" } : { ja: `貫通＋威力 ×${(1 + l * 0.6).toFixed(1)}`, en: `Pierce + DMG x${(1 + l * 0.6).toFixed(1)}` },
+      effect: l => l === 0 ? { ja: "未強化", en: "Base" } : { ja: `貫通＋威力 ×${(1 + l * 0.7).toFixed(1)}`, en: `Pierce + DMG x${(1 + l * 0.7).toFixed(1)}` },
       currency: "bits", baseCost: 650, costMult: 3.5,
     },
     {
@@ -571,7 +571,7 @@ window.RB = window.RB || {};
       id: "combo_keep", parent: "overdrive_drop", gx: 3, gy: 1, max: 4, icon: "hourglass",
       name: { ja: "コンボ維持コンデンサ", en: "COMBO CAPACITOR" },
       desc: { ja: "コンボの受付時間を延長し、コンボ報酬の上限を大幅に解放！", en: "Extends combo decay window and raises maximum combo bonus cap." },
-      effect: l => ({ ja: `維持 +${l * 1.2}秒 / 上限倍率 ×${(1 + l * 0.55).toFixed(2)}`, en: `+${l * 1.2}s Hold / Cap x${(1 + l * 0.55).toFixed(2)}` }),
+      effect: l => ({ ja: `維持 +${l * 1.2}秒 / 上限倍率 ×${(1 + l * 0.45).toFixed(2)}`, en: `+${l * 1.2}s Hold / Cap x${(1 + l * 0.45).toFixed(2)}` }),
       currency: "bits", baseCost: 750, costMult: 3.5,
     },
     {
@@ -635,14 +635,14 @@ window.RB = window.RB || {};
       id: "spawn", parent: "time", gx: -2, gy: 1, max: 6, icon: "swarm",
       name: { ja: "高密度ターゲット", en: "DENSE SPAWNER" },
       desc: { ja: "戦場の敵湧き速度と同時存在上限を増やす。", en: "Boosts enemy spawn rate and arena capacity." },
-      effect: l => ({ ja: `湧き +${l * 35}% / 上限 +${l * 12}体`, en: `Spawn +${l * 35}% / Cap +${l * 12}` }),
+      effect: l => ({ ja: `湧き +${l * 40}% / 上限 +${l * 12}体`, en: `Spawn +${l * 40}% / Cap +${l * 12}` }),
       currency: "bits", baseCost: 80, costMult: 2.75,
     },
     {
       id: "swarm_mode", parent: "spawn", gx: -3, gy: 1, max: 5, icon: "swarm",
       name: { ja: "大群ウェーブ解放", en: "SWARM WAVES" },
       desc: { ja: "戦場がズームアウト拡大！敵が100〜200体の塊でドバドバ湧く無双フェーズへ！", en: "Zooms out the arena and unleashes massive enemy swarm clusters!" },
-      effect: l => l === 0 ? { ja: "通常戦場", en: "Normal" } : { ja: `戦場×${(1 + l * 0.2).toFixed(2)} / 上限+${l * 40}体`, en: `Scale x${(1 + l * 0.2).toFixed(2)} / Cap +${l * 40}` },
+      effect: l => l === 0 ? { ja: "通常戦場", en: "Normal" } : { ja: `戦場×${(1 + l * 0.18).toFixed(2)} / 上限+${l * 40}体`, en: `Scale x${(1 + l * 0.18).toFixed(2)} / Cap +${l * 40}` },
       currency: "bits", baseCost: 850, costMult: 3.3,
     },
     {
@@ -936,7 +936,7 @@ window.RB = window.RB || {};
       id: "a_titan_legion", parent: "a_mk2", gx: -1, gy: -2, max: 3, icon: "titan",
       name: { ja: "タイタン艦隊増強", en: "TITAN LEGION" },
       desc: { ja: "OMEGA TITAN の常駐配備数をさらに増やし、全決戦機の火力を倍増！", en: "Adds permanent Omega Titans and multiplies all flagship power!" },
-      effect: l => ({ ja: `常駐OMEGA TITAN +${l}機 / 火力×${1 + l}`, en: `+${l} Permanent Titans / x${1 + l} DMG` }),
+      effect: l => ({ ja: `常駐OMEGA TITAN +${l}機 / 火力×${(1 + l * 0.5).toFixed(1)}`, en: `+${l} Permanent Titans / x${(1 + l * 0.5).toFixed(1)} DMG` }),
       currency: "astra", baseCost: 10, costMult: 4.0,
     },
     {
@@ -1073,7 +1073,7 @@ window.RB = window.RB || {};
     { id: "a_sq24", icon: "titan", name: { ja: "星間大艦隊", en: "Grand Armada" }, desc: { ja: "部隊総数24機到達", en: "Deploy 24+ units" }, check: (s, st) => st.totalUnits >= 24 },
     { id: "a_car", icon: "carrier", name: { ja: "パルス弾幕", en: "Pulse Barrage" }, desc: { ja: "パルス弾幕戦艦を配備", en: "Unlock Pulse Carrier" }, check: s => (s.levels.carrier_robo || 0) >= 1 },
     { id: "a_grav", icon: "gravity", name: { ja: "事象の地平面", en: "Event Horizon" }, desc: { ja: "ブラックホール機を配備", en: "Unlock Gravity Core" }, check: s => (s.levels.gravity_robo || 0) >= 1 },
-    { id: "a_nova", icon: "nova", name: { ja: "ドミノ爆発", en: "Chain Supernova" }, desc: { ja: "連鎖ノヴァ機を配備", en: "Unlock Nova Unit" }, check: s => (s.levels.nova_robo || 0) >= 1 },
+    { id: "a_nova", icon: "bolt", name: { ja: "雷撃サンダー", en: "Storm Bringer" }, desc: { ja: "雷撃サンダー機を配備", en: "Unlock Thunder Mech" }, check: s => (s.levels.nova_robo || 0) >= 1 },
     { id: "a_tit", icon: "titan", name: { ja: "究極決戦機", en: "Titan Awakened" }, desc: { ja: "OMEGA TITAN を解放", en: "Unlock OMEGA TITAN" }, check: s => (s.levels.titan_mech || 0) >= 1 || (s.qLevels.q_titan_evo || 0) >= 1 },
     { id: "a_dread", icon: "dread", name: { ja: "太陽母艦降臨", en: "Solar Dreadnought" }, desc: { ja: "SOLAR DREADNOUGHT を解放", en: "Unlock Solar Dreadnought" }, check: s => (s.aLevels.a_dreadnought || 0) >= 1 },
     { id: "a_s2", icon: "sector", name: { ja: "鉱脈突入", en: "Asteroid Vein" }, desc: { ja: "Sector 02 解放", en: "Unlock Sector 02" }, check: s => s.maxSector >= 1 },
@@ -1151,26 +1151,82 @@ window.RB = window.RB || {};
     };
   }
 
+  function safeNum(v, fallback = 0, min = 0) {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(min, n) : fallback;
+  }
+
+  function safeInt(v, fallback = 0, min = 0, max = Infinity) {
+    const n = Math.floor(Number(v));
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function sanitizeLevels(rawObj, treeMap, rootId) {
+    const out = { [rootId]: 1 };
+    if (rawObj && typeof rawObj === "object") {
+      for (const [k, v] of Object.entries(rawObj)) {
+        const node = treeMap[k];
+        if (!node) continue;
+        out[k] = safeInt(v, 0, 0, node.max);
+      }
+    }
+    out[rootId] = 1;
+    return out;
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return createInitialState();
       const p = JSON.parse(raw);
-      const bk = Array.isArray(p.sectorBossKills) && p.sectorBossKills.length === 10
-        ? p.sectorBossKills
-        : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      if (!p || typeof p !== "object") return createInitialState();
+      const base = createInitialState();
+      const bk = Array.isArray(p.sectorBossKills)
+        ? Array.from({ length: SECTORS.length }, (_, i) => safeInt(p.sectorBossKills[i], 0, 0))
+        : base.sectorBossKills;
+      const maxSector = safeInt(p.maxSector, 0, 0, SECTORS.length - 1);
+      const selectedSector = safeInt(p.selectedSector, 0, 0, maxSector);
+      const mods = Array.isArray(p.equippedModules)
+        ? [...new Set(p.equippedModules.filter(id => Boolean(MODULE_MAP[id])))]
+        : [];
       return {
-        ...createInitialState(),
-        ...p,
-        levels: { root: 1, ...(p.levels || {}) },
-        qLevels: { q_root: 1, ...(p.qLevels || {}) },
-        aLevels: { a_root: 1, ...(p.aLevels || {}) },
-        equippedModules: Array.isArray(p.equippedModules) ? p.equippedModules : [],
-        completedChallenges: { ...(p.completedChallenges || {}) },
-        achievements: { ...(p.achievements || {}) },
+        ...base,
+        bits: safeNum(p.bits, 0, 0),
+        cores: safeNum(p.cores, 0, 0),
+        quanta: safeNum(p.quanta, 0, 0),
+        astra: safeNum(p.astra, 0, 0),
+        cycleBits: safeNum(p.cycleBits, 0, 0),
+        cycleQuanta: safeNum(p.cycleQuanta, 0, 0),
+        lifetimeBits: safeNum(p.lifetimeBits, 0, 0),
+        bestRunBits: safeNum(p.bestRunBits, 0, 0),
+        levels: sanitizeLevels(p.levels, TECH_MAP, "root"),
+        qLevels: sanitizeLevels(p.qLevels, QUANTUM_MAP, "q_root"),
+        aLevels: sanitizeLevels(p.aLevels, ASCENSION_MAP, "a_root"),
+        equippedModules: mods,
+        completedChallenges: (p.completedChallenges && typeof p.completedChallenges === "object") ? { ...p.completedChallenges } : {},
+        achievements: (p.achievements && typeof p.achievements === "object") ? { ...p.achievements } : {},
+        selectedSector,
+        maxSector,
         sectorBossKills: bk,
-        bgmVol: typeof p.bgmVol === "number" ? Math.max(0, Math.min(1, p.bgmVol)) : 0.5,
-        sfxVol: typeof p.sfxVol === "number" ? Math.max(0, Math.min(1, p.sfxVol)) : 0.35,
+        runs: safeInt(p.runs, 0, 0),
+        reboots: safeInt(p.reboots, 0, 0),
+        ascensions: safeInt(p.ascensions, 0, 0),
+        totalKills: safeInt(p.totalKills, 0, 0),
+        bossKills: safeInt(p.bossKills, 0, 0),
+        bestCombo: safeInt(p.bestCombo, 0, 0),
+        fevers: safeInt(p.fevers, 0, 0),
+        startTime: safeNum(p.startTime, Date.now(), 1),
+        cleared: Boolean(p.cleared),
+        lang: p.lang === "en" ? "en" : "ja",
+        sfx: typeof p.sfx === "boolean" ? p.sfx : true,
+        bgm: typeof p.bgm === "boolean" ? p.bgm : true,
+        bgmVol: typeof p.bgmVol === "number" && Number.isFinite(p.bgmVol) ? Math.max(0, Math.min(1, p.bgmVol)) : 0.5,
+        sfxVol: typeof p.sfxVol === "number" && Number.isFinite(p.sfxVol) ? Math.max(0, Math.min(1, p.sfxVol)) : 0.35,
+        crt: typeof p.crt === "boolean" ? p.crt : true,
+        shake: typeof p.shake === "boolean" ? p.shake : true,
+        speed: safeInt(p.speed, 1, 1, 4),
+        autoRedeploy: typeof p.autoRedeploy === "boolean" ? p.autoRedeploy : true,
       };
     } catch {
       return createInitialState();
@@ -1198,9 +1254,9 @@ window.RB = window.RB || {};
     return Math.floor(n).toLocaleString();
   }
 
-  function lv(id) { return window.RB.state.levels[id] || 0; }
-  function qlv(id) { return window.RB.state.qLevels[id] || 0; }
-  function alv(id) { return window.RB.state.aLevels[id] || 0; }
+  function lv(id) { return safeInt(window.RB.state && window.RB.state.levels && window.RB.state.levels[id], 0, 0); }
+  function qlv(id) { return safeInt(window.RB.state && window.RB.state.qLevels && window.RB.state.qLevels[id], 0, 0); }
+  function alv(id) { return safeInt(window.RB.state && window.RB.state.aLevels && window.RB.state.aLevels[id], 0, 0); }
   function hasMod(id) { return (window.RB.state.equippedModules || []).includes(id); }
   function hasChal(id) { return Boolean((window.RB.state.completedChallenges || {})[id]); }
 
@@ -1263,7 +1319,7 @@ window.RB = window.RB || {};
     const coreMult = sec.coreMult * (1 + lv("core_drop_rate") * 0.3) * Math.pow(1.2, qlv("q_core_mult")) * (hasMod("m_core_tap") ? 1.5 : 1) * (hasMod("m_omega_core") ? 1.35 : 1);
 
     const cloneBonus = qlv("q_clone_army");
-    const strikers = 1 + lv("striker_num") + qlv("q_start_squad") + cloneBonus;
+    const strikers = Math.max(1, 1 + lv("striker_num") + qlv("q_start_squad") + cloneBonus);
     const snipers = lv("sniper") > 0 ? lv("sniper") + cloneBonus : 0;
     const missiles = lv("missile") > 0 ? lv("missile") + cloneBonus : 0;
     const berserkers = lv("berserker") > 0 ? lv("berserker") + cloneBonus : 0;

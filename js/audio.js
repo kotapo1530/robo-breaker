@@ -179,11 +179,16 @@ window.RB = window.RB || {};
       a.volume = Math.max(0, Math.min(1, vol * sv));
       a.playbackRate = Math.max(0.5, Math.min(2.0, rate));
       fallbackVoices++;
-      const done = () => { fallbackVoices = Math.max(0, fallbackVoices - 1); };
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        fallbackVoices = Math.max(0, fallbackVoices - 1);
+      };
       a.onended = done;
       a.onerror = done;
       a.play().catch(done);
-      if (maxDur > 0) setTimeout(() => { a.pause(); done(); }, maxDur * 1000);
+      if (maxDur > 0) setTimeout(() => { try { a.pause(); } catch {} done(); }, maxDur * 1000);
     } catch {}
   }
 
@@ -202,7 +207,7 @@ window.RB = window.RB || {};
 
   function syncBgm(immediate = false) {
     const { bgmOn, hubVol, batVol } = targetBgmVolumes();
-    bgmTracks.battle.playbackRate = isFever ? 1.08 : 1.0;
+    try { bgmTracks.battle.playbackRate = isFever ? 1.08 : 1.0; } catch {}
 
     if (bgmOn) {
       if (activeMode === "hub" && bgmTracks.hub.paused) bgmTracks.hub.play().catch(() => {});

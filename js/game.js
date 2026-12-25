@@ -62,8 +62,33 @@ window.RB = window.RB || {};
   let canvas = null;
   let c2d = null;
   let arenaFrame = null;
+  let canvasDpr = 1;
+  let canvasReady = false;
   let autoTimer = null;
   let autoDeadline = 0;
+
+  function abortRun() {
+    cancelAutoRedeploy();
+    run.active = false;
+    run.ended = false;
+    run.activeChallenge = null;
+    run.challengeClearedNow = false;
+    run.unlockedNewSector = null;
+    run.mouse.down = false;
+    run.mouse.inside = false;
+    run.rally = null;
+    run.shake = 0;
+    run.hitstop = 0;
+    if (arenaFrame) arenaFrame.classList.remove("fever");
+    const bw = document.getElementById("boss-warning");
+    if (bw) bw.classList.remove("show");
+    const rs = document.getElementById("run-summary");
+    if (rs) rs.classList.remove("show");
+    const bh = document.getElementById("boss-hud-bar");
+    if (bh) bh.classList.remove("show");
+    const cb = document.getElementById("chal-banner-play");
+    if (cb) cb.classList.remove("show");
+  }
 
   function cancelAutoRedeploy() {
     if (autoTimer) {
@@ -83,15 +108,20 @@ window.RB = window.RB || {};
     if (!RB.state || !RB.state.autoRedeploy || !run.ended) return;
     autoDeadline = Date.now() + delayMs;
     const tick = () => {
-      if (!run.ended || !RB.state.autoRedeploy) {
+      const playEl = document.getElementById("screen-play");
+      if (!run.ended || !RB.state.autoRedeploy || !playEl || !playEl.classList.contains("active")) {
         cancelAutoRedeploy();
+        return;
+      }
+      if (document.querySelector(".modal-backdrop.show")) {
+        autoDeadline = Math.max(autoDeadline, Date.now() + 1000);
         return;
       }
       const leftMs = autoDeadline - Date.now();
       const btn = document.getElementById("btn-replay-now");
       if (leftMs <= 0) {
         cancelAutoRedeploy();
-        startRun(run.activeChallenge || null);
+        startRun(run.challengeClearedNow ? null : (run.activeChallenge || null));
         return;
       }
       if (btn) {
@@ -120,10 +150,12 @@ window.RB = window.RB || {};
     }
 
     function toWorldPos(e) {
-      const rect = arenaFrame.getBoundingClientRect();
+      const rect = (canvas || arenaFrame).getBoundingClientRect();
+      const rw = Math.max(1, rect.width);
+      const rh = Math.max(1, rect.height);
       return {
-        x: Math.max(0, Math.min(run.w, (e.clientX - rect.left) * run.worldScale)),
-        y: Math.max(0, Math.min(run.h, (e.clientY - rect.top) * run.worldScale)),
+        x: Math.max(0, Math.min(run.w, ((e.clientX - rect.left) / rw) * run.w)),
+        y: Math.max(0, Math.min(run.h, ((e.clientY - rect.top) / rh) * run.h)),
       };
     }
 
@@ -142,15 +174,16 @@ window.RB = window.RB || {};
       run.mouse.down = false;
     });
     function triggerRallyAt(p) {
+      if (!run.stats) return;
       run.mouse.x = p.x; run.mouse.y = p.y;
       run.mouse.inside = true;
       run.mouse.down = true;
-      if (run.stats && run.stats.cMods && run.stats.cMods.noCmd) return;
+      if (run.stats.cMods && run.stats.cMods.noCmd) return;
       run.rally = { x: p.x, y: p.y, life: 1.2 };
       for (const r of run.robots) {
         if (r.role !== "sweeper") r.target = null;
       }
-      run.rings.push({ x: p.x, y: p.y, r: run.stats.cmdAuraRadius * 1.1, maxR: 16, color: "#7df9ff", life: 0.9 });
+      addRing({ x: p.x, y: p.y, r: Math.max(16, run.stats.cmdAuraRadius * 1.1), maxR: 16, color: "#7df9ff", life: 0.9 });
       window.RB.Audio.rally();
     }
 
@@ -188,17 +221,62 @@ window.RB = window.RB || {};
   }
 
   function resizeCanvas() {
-    if (!arenaFrame || !canvas) return;
-    const rect = arenaFrame.getBoundingClientRect();
-    if (rect.width < 10) return;
+    if (!arenaFrame || !canvas || !c2d) return;
+    const rect = canvas.getBoundingClientRect();
+    const r = (rect.width >= 10 && rect.height >= 10) ? rect : arenaFrame.getBoundingClientRect();
+    const scale = Number.isFinite(run.worldScale) && run.worldScale > 0 ? run.worldScale : 1;
+    if (r.width < 10 || r.height < 10) {
+      run.viewW = Math.max(320, run.viewW || 900);
+      run.viewH = Math.max(240, run.viewH || 540);
+      run.w = run.viewW * scale;
+      run.h = run.viewH * scale;
+      canvasReady = false;
+      return;
+    }
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    run.viewW = rect.width;
-    run.viewH = rect.height;
-    run.w = rect.width * run.worldScale;
-    run.h = rect.height * run.worldScale;
-    canvas.width = Math.floor(rect.width * dpr);
-    canvas.height = Math.floor(rect.height * dpr);
+    run.viewW = r.width;
+    run.viewH = r.height;
+    run.w = r.width * scale;
+    run.h = r.height * scale;
+    canvasDpr = dpr;
+    const targetW = Math.max(1, Math.floor(r.width * dpr));
+    const targetH = Math.max(1, Math.floor(r.height * dpr));
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
     c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvasReady = true;
+
+    for (const rb of run.robots) {
+      rb.x = Math.max(20, Math.min(run.w - 20, Number.isFinite(rb.x) ? rb.x : run.w / 2));
+      rb.y = Math.max(20, Math.min(run.h - 20, Number.isFinite(rb.y) ? rb.y : run.h / 2));
+    }
+    for (const nd of run.nodes) {
+      const m = (nd.r || 15) + 12;
+      nd.x = Math.max(m, Math.min(run.w - m, Number.isFinite(nd.x) ? nd.x : run.w / 2));
+      nd.y = Math.max(m, Math.min(run.h - m, Number.isFinite(nd.y) ? nd.y : run.h / 2));
+    }
+  }
+
+  function syncCanvasIfNeeded() {
+    if (!arenaFrame || !canvas || !c2d) return false;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.max(1, Math.floor(rect.width * dpr));
+    const targetH = Math.max(1, Math.floor(rect.height * dpr));
+    if (
+      !canvasReady ||
+      canvas.width !== targetW ||
+      canvas.height !== targetH ||
+      Math.abs(rect.width - run.viewW) > 1 ||
+      Math.abs(rect.height - run.viewH) > 1 ||
+      canvasDpr !== dpr
+    ) {
+      resizeCanvas();
+    }
+    return canvasReady;
   }
 
   function addParticle(p) {
@@ -331,7 +409,7 @@ window.RB = window.RB || {};
     const cBanner = document.getElementById("chal-banner-play");
     if (chal) {
       cBanner.classList.add("show");
-      document.getElementById("chal-banner-title").textContent = RB.pickLang(chal.name);
+      document.getElementById("chal-banner-title").textContent = `${RB.pickLang(chal.name)}（${RB.pickLang(chal.rule)}）`;
       document.getElementById("chal-banner-goal").textContent = RB.pickLang(chal.goal);
     } else {
       cBanner.classList.remove("show");
@@ -339,7 +417,8 @@ window.RB = window.RB || {};
 
     const roster = [];
     if (!s.cMods.noRobots) {
-      for (let i = 0; i < s.strikers; i++) roster.push("striker");
+      const strikerCount = Math.max(1, Math.floor(Number(s.strikers) || 1));
+      for (let i = 0; i < strikerCount; i++) roster.push("striker");
       if (!s.cMods.strikerOnly) {
         for (let i = 0; i < s.snipers; i++) roster.push("sniper");
         for (let i = 0; i < s.missiles; i++) roster.push("missile");
@@ -351,6 +430,7 @@ window.RB = window.RB || {};
         for (let i = 0; i < s.dreadnoughts; i++) roster.push("dreadnought");
       }
       for (let i = 0; i < s.sweepers; i++) roster.push("sweeper");
+      if (roster.length === 0) roster.push("striker");
     }
     roster.forEach((role, i) => run.robots.push(createRobot(role, i, roster.length)));
 
@@ -392,25 +472,34 @@ window.RB = window.RB || {};
 
     let type = forceType || "normal";
     if (!forceType) {
+      const specialPool = [
+        ["fever", s.feverChance],
+        ["monolith", s.monolithChance],
+        ["juggernaut", s.juggernautChance],
+        ["healer", s.healerChance],
+        ["phantom", s.phantomChance],
+        ["runner", s.runnerChance],
+        ["bomb", s.bombChance],
+        ["shield", s.shieldChance],
+        ["core", s.coreNodeChance],
+        ["gold", s.goldChance],
+        ["split", s.splitChance],
+      ].filter(([, w]) => w > 0);
+      const totalSpecial = specialPool.reduce((sum, [, w]) => sum + w, 0);
+      const norm = totalSpecial > 0.84 ? 0.84 / totalSpecial : 1;
       const r = Math.random();
       let acc = 0;
-      if (s.feverChance > 0 && r < (acc += s.feverChance)) type = "fever";
-      else if (s.monolithChance > 0 && r < (acc += s.monolithChance)) type = "monolith";
-      else if (s.juggernautChance > 0 && r < (acc += s.juggernautChance)) type = "juggernaut";
-      else if (s.healerChance > 0 && r < (acc += s.healerChance)) type = "healer";
-      else if (s.phantomChance > 0 && r < (acc += s.phantomChance)) type = "phantom";
-      else if (s.runnerChance > 0 && r < (acc += s.runnerChance)) type = "runner";
-      else if (s.bombChance > 0 && r < (acc += s.bombChance)) type = "bomb";
-      else if (s.shieldChance > 0 && r < (acc += s.shieldChance)) type = "shield";
-      else if (s.coreNodeChance > 0 && r < (acc += s.coreNodeChance)) type = "core";
-      else if (r < (acc += s.goldChance)) type = "gold";
-      else if (r < (acc += s.splitChance)) type = "split";
-      else if (s.swarmLv > 0 && Math.random() < 0.38) type = "mini";
+      let matched = false;
+      for (const [k, w] of specialPool) {
+        acc += w * norm;
+        if (r < acc) { type = k; matched = true; break; }
+      }
+      if (!matched && s.swarmLv > 0 && Math.random() < 0.38) type = "mini";
     }
 
-    const pad = 46;
-    let x = pos ? pos.x : pad + Math.random() * (run.w - pad * 2);
-    let y = pos ? pos.y : pad + Math.random() * (run.h - pad * 2);
+    const pad = Math.min(46, Math.max(18, Math.floor(Math.min(run.w, run.h) * 0.16)));
+    let x = pos ? pos.x : pad + Math.random() * Math.max(10, run.w - pad * 2);
+    let y = pos ? pos.y : pad + Math.random() * Math.max(10, run.h - pad * 2);
     if (!pos && type === "boss") {
       x = run.w * (0.24 + Math.random() * 0.52);
       y = run.h * (0.26 + Math.random() * 0.48);
@@ -585,7 +674,7 @@ window.RB = window.RB || {};
     // 電撃チェイン（鋭いジグザグ稲妻アーク）
     if (allowChain && s.chainCount > 0) {
       const targets = run.nodes
-        .filter(n => n !== node && n.hp > 0 && Math.hypot(n.x - node.x, n.y - node.y) < 135)
+        .filter(n => n !== node && n.hp > 0 && n.spawnProtect <= 0 && Math.hypot(n.x - node.x, n.y - node.y) < 135)
         .sort((a, b) => Math.hypot(a.x - node.x, a.y - node.y) - Math.hypot(b.x - node.x, b.y - node.y))
         .slice(0, s.chainCount);
       for (const t of targets) {
@@ -593,7 +682,7 @@ window.RB = window.RB || {};
         damageNode(t, amount * 0.55 * s.chainDmgMult, node.x, node.y, false, false);
         if (s.forkChainLv > 0) {
           const forks = run.nodes
-            .filter(f => f !== node && f !== t && f.hp > 0 && Math.hypot(f.x - t.x, f.y - t.y) < 120)
+            .filter(f => f !== node && f !== t && f.hp > 0 && f.spawnProtect <= 0 && Math.hypot(f.x - t.x, f.y - t.y) < 120)
             .slice(0, s.forkChainLv);
           for (const fk of forks) {
             addThunder({ x1: t.x, y1: t.y, x2: fk.x, y2: fk.y, color: "#b3f7ff", life: 0.24, maxLife: 0.24, width: 1.4 });
@@ -606,12 +695,12 @@ window.RB = window.RB || {};
     // ファントム敵：ダメージ時にクールダウンが空いていればテレポート回避！
     if (node.type === "phantom" && node.hp > 0 && node.blinkCd <= 0) {
       node.blinkCd = 2.1;
-      run.rings.push({ x: node.x, y: node.y, r: 8, maxR: 32, color: "#a78bfa", life: 0.7 });
+      addRing({ x: node.x, y: node.y, r: 8, maxR: 32, color: "#a78bfa", life: 0.7 });
       const ang = Math.random() * Math.PI * 2;
       const distJump = 95 + Math.random() * 85;
       node.x = Math.max(40, Math.min(run.w - 40, node.x + Math.cos(ang) * distJump));
       node.y = Math.max(40, Math.min(run.h - 40, node.y + Math.sin(ang) * distJump));
-      run.rings.push({ x: node.x, y: node.y, r: 28, maxR: 8, color: "#a78bfa", life: 0.7 });
+      addRing({ x: node.x, y: node.y, r: 28, maxR: 8, color: "#a78bfa", life: 0.7 });
     }
 
     if (node.hp <= 0) destroyNode(node);
@@ -731,21 +820,21 @@ window.RB = window.RB || {};
       if (!run.activeChallenge && curSec < RB.SECTORS.length - 1 && RB.state.maxSector < curSec + 1 && RB.state.sectorBossKills[curSec] >= req) {
         RB.state.maxSector = curSec + 1;
         run.unlockedNewSector = RB.SECTORS[curSec + 1];
-        run.floats.push({
+        addFloat({
           x: node.x, y: node.y - 34, vy: -22,
           text: `SECTOR ${curSec + 2} UNLOCKED!`,
           color: "#38f294", size: 17, life: 1.8,
-        });
+        }, true);
       }
       if (s.sector.quantaDrop > 0) {
         const qGain = Math.max(1, Math.round(s.sector.quantaDrop * (1 + s.bossQuantaLv) * s.quantaMult));
         run.earnedQuanta += qGain;
-        run.floats.push({ x: node.x, y: node.y + 18, vy: -30, text: `+${RB.fmt(qGain)} QUANTA`, color: "#4cf5ff", size: 15, life: 1.5 });
+        addFloat({ x: node.x, y: node.y + 18, vy: -30, text: `+${RB.fmt(qGain)} QUANTA`, color: "#4cf5ff", size: 15, life: 1.5 }, true);
       }
       if (s.sector.astraDrop > 0) {
         const aGain = Math.max(1, Math.round(s.sector.astraDrop * s.bossAstraMult * s.astraMult));
         run.earnedAstra += aGain;
-        run.floats.push({ x: node.x, y: node.y + 34, vy: -26, text: `+${RB.fmt(aGain)} ASTRA`, color: "#ffe08a", size: 15, life: 1.5 });
+        addFloat({ x: node.x, y: node.y + 34, vy: -26, text: `+${RB.fmt(aGain)} ASTRA`, color: "#ffe08a", size: 15, life: 1.5 }, true);
       }
     }
 
@@ -853,6 +942,7 @@ window.RB = window.RB || {};
   function pickTarget(robo, preferHighValue, rallyPt) {
     if (run.nodes.length === 0) return null;
     let best = null, bestScore = Infinity;
+    let fallback = null, fallbackScore = Infinity;
     for (const n of run.nodes) {
       if (n.hp <= 0) continue;
       let d = Math.hypot(n.x - robo.x, n.y - robo.y);
@@ -863,12 +953,17 @@ window.RB = window.RB || {};
       if (preferHighValue && (n.type === "boss" || n.type === "runner" || n.type === "core" || n.type === "gold")) {
         d *= 0.62;
       }
-      if (d < bestScore) { bestScore = d; best = n; }
+      if (n.spawnProtect <= 0) {
+        if (d < bestScore) { bestScore = d; best = n; }
+      } else if (d < fallbackScore) {
+        fallbackScore = d; fallback = n;
+      }
     }
-    return best;
+    return best || fallback;
   }
 
   function updateRobots(dt) {
+    if (!Number.isFinite(dt) || dt <= 0) return;
     const RB = window.RB;
     const s = run.stats;
     if (run.mouse.inside && run.mouse.down) {
@@ -919,9 +1014,9 @@ window.RB = window.RB || {};
       const flightMult = Math.min(1.28, 1 + Math.log1p(Math.max(0, s.spdMult * spdBuff - 1)) * 0.14);
       const sweeperFlightMult = Math.min(1.45, 1 + Math.log1p(Math.max(0, s.spdMult * s.sweeperSpdMult - 1)) * 0.18);
       const steerTo = (targetAng, rate) => {
-        let diff = targetAng - r.angle;
-        while (diff > Math.PI) diff -= Math.PI * 2;
-        while (diff < -Math.PI) diff += Math.PI * 2;
+        if (!Number.isFinite(targetAng)) return;
+        if (!Number.isFinite(r.angle)) r.angle = 0;
+        const diff = Math.atan2(Math.sin(targetAng - r.angle), Math.cos(targetAng - r.angle));
         r.angle += diff * Math.min(1, dt * rate);
       };
 
@@ -1032,14 +1127,16 @@ window.RB = window.RB || {};
                 } else {
                   damageNode(t, dmg, r.x, r.y);
                 }
-                if (s.railAftershockLv > 0) {
+                if (s.railAftershockLv > 0 && run.delayedBlasts.length < 28) {
                   const blasts = 2 + s.railAftershockLv * 2;
                   for (let b = 1; b <= blasts; b++) {
+                    if (run.delayedBlasts.length >= 28) break;
                     const frac = b / (blasts + 1);
                     run.delayedBlasts.push({
                       x: r.x + Math.cos(aimAngle) * len * frac,
                       y: r.y + Math.sin(aimAngle) * len * frac,
                       timer: b * 0.1,
+                      maxTimer: b * 0.1,
                       rad: 74 * s.blastScale,
                       dmg: dmg * 0.55 * s.blastDmgMult,
                       color: "#a3ff47",
@@ -1082,7 +1179,7 @@ window.RB = window.RB || {};
               if (s.warpBladeLv > 0 && t.hp <= 0) {
                 let cx = r.x, cy = r.y;
                 for (let w = 0; w < s.warpBladeLv * 2; w++) {
-                  const nxt = run.nodes.find(o => o.hp > 0 && Math.hypot(o.x - cx, o.y - cy) < 230);
+                  const nxt = run.nodes.find(o => o.hp > 0 && o.spawnProtect <= 0 && Math.hypot(o.x - cx, o.y - cy) < 230);
                   if (!nxt) break;
                   addBeam({ kind: "slash", x1: cx, y1: cy, x2: nxt.x, y2: nxt.y, color: "#ff9944", life: 0.9, width: 2.2 });
                   cx = nxt.x; cy = nxt.y;
@@ -1157,7 +1254,11 @@ window.RB = window.RB || {};
               r.recoil = 1.2;
               RB.Audio.shot("gravity");
               addBeam({ kind: "arc", x1: r.x, y1: r.y, x2: t.x, y2: t.y, color: "#c49bff", life: 0.85, width: 1.6 });
-              if (run.wells.length < 5) {
+              if (run.wells.length >= 6) {
+                const idx = run.wells.findIndex(w => w.collapseLv <= 0 || w.life > 0.5);
+                if (idx >= 0) run.wells.splice(idx, 1);
+              }
+              if (run.wells.length < 6) {
                 run.wells.push({
                   x: t.x, y: t.y, r: 190 * s.blastScale * s.gravityRadMult,
                   dmg: 1.55 * s.atkMult * dmgBuff,
@@ -1176,16 +1277,16 @@ window.RB = window.RB || {};
               r.vy += ((dy / dist) * moveSpd * dir - r.vy) * Math.min(1, dt * 4.6);
             }
             if (dist < 145 && r.cd <= 0) {
-              r.cd = 2.25 / s.spdMult;
-              r.recoil = 1.25;
-              RB.Audio.shot("nova");
               const rad = (145 + s.novaSuperLv * 24) * s.blastScale;
               const maxHits = 5 + s.novaSuperLv * 2;
               const hitList = run.nodes
-                .filter(o => o.hp > 0 && Math.hypot(o.x - r.x, o.y - r.y) <= rad + o.r)
+                .filter(o => o.hp > 0 && o.spawnProtect <= 0 && Math.hypot(o.x - r.x, o.y - r.y) <= rad + o.r)
                 .sort((a, b) => Math.hypot(a.x - r.x, a.y - r.y) - Math.hypot(b.x - r.x, b.y - r.y))
                 .slice(0, maxHits);
               if (hitList.length > 0) {
+                r.cd = 2.25 / s.spdMult;
+                r.recoil = 1.25;
+                RB.Audio.shot("nova");
                 for (const o of hitList) {
                   o.novaChain = Math.max(o.novaChain, 1 + s.novaSuperLv);
                   addThunder({
@@ -1285,30 +1386,45 @@ window.RB = window.RB || {};
           r.vx += ((ox - r.x) * 2.2 - r.vx) * Math.min(1, dt * 4);
           r.vy += ((oy - r.y) * 2.2 - r.vy) * Math.min(1, dt * 4);
           if (Math.hypot(r.vx, r.vy) > 8) steerTo(Math.atan2(r.vy, r.vx), 8);
+        } else if (!mustRush) {
+          const orbA = run.clock * 0.95 + r.bob;
+          const ox = run.w / 2 + Math.cos(orbA) * 95;
+          const oy = run.h / 2 + Math.sin(orbA) * 75;
+          r.vx += ((ox - r.x) * 1.4 - r.vx) * Math.min(1, dt * 3.5);
+          r.vy += ((oy - r.y) * 1.4 - r.vy) * Math.min(1, dt * 3.5);
+          if (Math.hypot(r.vx, r.vy) > 8) steerTo(Math.atan2(r.vy, r.vx), 6);
         }
       }
 
+      if (!Number.isFinite(r.vx)) r.vx = 0;
+      if (!Number.isFinite(r.vy)) r.vy = 0;
+      if (!Number.isFinite(r.x)) r.x = run.w / 2;
+      if (!Number.isFinite(r.y)) r.y = run.h / 2;
       r.x = Math.max(20, Math.min(run.w - 20, r.x + r.vx * dt));
       r.y = Math.max(20, Math.min(run.h - 20, r.y + r.vy * dt));
     }
 
-    // ロボ同士の軽い反発
+    // ロボ同士の軽い反発（ステップ上限付き＋反発後に必ず画面内クランプ！）
     for (let i = 0; i < run.robots.length; i++) {
       for (let j = i + 1; j < run.robots.length; j++) {
         const a = run.robots[i], b = run.robots[j];
         const dx = b.x - a.x, dy = b.y - a.y;
         const d = Math.hypot(dx, dy) || 0.1;
         if (d < 28) {
-          const p = (28 - d) * 4 * dt;
+          const p = Math.min(7.5, (28 - d) * 3.5 * dt);
           a.x -= (dx / d) * p; a.y -= (dy / d) * p;
           b.x += (dx / d) * p; b.y += (dy / d) * p;
         }
       }
     }
+    for (const r of run.robots) {
+      r.x = Math.max(20, Math.min(run.w - 20, Number.isFinite(r.x) ? r.x : run.w / 2));
+      r.y = Math.max(20, Math.min(run.h - 20, Number.isFinite(r.y) ? r.y : run.h / 2));
+    }
   }
 
   function updateRun(dt) {
-    if (!run.active) return;
+    if (!run.active || !run.stats || !Number.isFinite(dt) || dt <= 0) return;
     const RB = window.RB;
 
     if (run.hitstop > 0) {
@@ -1316,7 +1432,8 @@ window.RB = window.RB || {};
       return;
     }
 
-    const scaledDt = dt * RB.state.speed;
+    const speed = Number.isFinite(RB.state.speed) && RB.state.speed > 0 ? RB.state.speed : 1;
+    const scaledDt = dt * speed;
     run.clock += scaledDt;
     run.runElapsed += scaledDt;
     const nextWave = 1 + Math.floor(run.runElapsed / 12);
@@ -1400,7 +1517,7 @@ window.RB = window.RB || {};
       run.cmdFireTimer -= scaledDt;
       if (run.cmdFireTimer <= 0) {
         const targets = run.nodes
-          .filter(n => n.hp > 0 && Math.hypot(n.x - run.mouse.x, n.y - run.mouse.y) <= s.cmdRange + n.r)
+          .filter(n => n.hp > 0 && n.spawnProtect <= 0 && Math.hypot(n.x - run.mouse.x, n.y - run.mouse.y) <= s.cmdRange + n.r)
           .sort((a, b) => Math.hypot(a.x - run.mouse.x, a.y - run.mouse.y) - Math.hypot(b.x - run.mouse.x, b.y - run.mouse.y))
           .slice(0, s.cmdMultiLock);
         if (targets.length > 0) {
@@ -1581,7 +1698,8 @@ window.RB = window.RB || {};
       p.px = p.x; p.py = p.y;
       if (p.kind === "missile") {
         if (!p.target || p.target.hp <= 0) {
-          p.target = run.nodes[Math.floor(Math.random() * run.nodes.length)] || null;
+          const alive = run.nodes.filter(n => n.hp > 0);
+          p.target = alive.length > 0 ? alive[Math.floor(Math.random() * alive.length)] : null;
         }
         if (p.target) {
           const dx = p.target.x - p.x, dy = p.target.y - p.y;
@@ -1681,7 +1799,7 @@ window.RB = window.RB || {};
         n.skillCd -= scaledDt;
         if (n.skillCd <= 0) {
           n.skillCd = 1.75;
-          run.rings.push({ x: n.x, y: n.y, r: n.r, maxR: 155, color: "#38f294", life: 0.75 });
+          addRing({ x: n.x, y: n.y, r: n.r, maxR: 155, color: "#38f294", life: 0.75 });
           for (const o of run.nodes) {
             if (o !== n && o.hp > 0 && o.hp < o.maxHp && Math.hypot(o.x - n.x, o.y - n.y) < 155) {
               o.hp = Math.min(o.maxHp, o.hp + o.maxHp * 0.08);
@@ -1699,7 +1817,7 @@ window.RB = window.RB || {};
         n.pulseCd -= scaledDt;
         if (n.pulseCd <= 0) {
           n.pulseCd = 3.3;
-          run.rings.push({ x: n.x, y: n.y, r: n.r, maxR: 145, color: "#ff4db8", life: 1 });
+          addRing({ x: n.x, y: n.y, r: n.r, maxR: 145, color: "#ff4db8", life: 1 });
           for (const r of run.robots) {
             const dx = r.x - n.x, dy = r.y - n.y;
             const d = Math.hypot(dx, dy) || 1;
@@ -1727,12 +1845,17 @@ window.RB = window.RB || {};
           const dist = Math.hypot(dx, dy) || 0.1;
           const minD = a.r + b.r + 5;
           if (dist < minD) {
-            const push = (minD - dist) * 2.4 * scaledDt;
+            const push = Math.min(12, (minD - dist) * 2.4 * scaledDt);
             a.x -= (dx / dist) * push; a.y -= (dy / dist) * push;
             b.x += (dx / dist) * push; b.y += (dy / dist) * push;
           }
         }
       }
+    }
+    for (const n of run.nodes) {
+      const m = n.r + 12;
+      n.x = Math.max(m, Math.min(run.w - m, n.x));
+      n.y = Math.max(m, Math.min(run.h - m, n.y));
     }
 
     // 資源回収
@@ -1813,7 +1936,7 @@ window.RB = window.RB || {};
   }
 
   function finishRun(isManual = false) {
-    if (run.ended) return;
+    if (run.ended || !run.stats) return;
     cancelAutoRedeploy();
     const RB = window.RB;
     run.active = false;
@@ -1829,10 +1952,10 @@ window.RB = window.RB || {};
       run.gems = [];
     }
 
-    const gainedBits = Math.round(run.earnedBits);
-    const gainedCores = Math.round(run.earnedCores);
-    const gainedQuanta = Math.round(run.earnedQuanta);
-    const gainedAstra = Math.round(run.earnedAstra);
+    const gainedBits = Math.max(0, Math.round(Number(run.earnedBits) || 0));
+    const gainedCores = Math.max(0, Math.round(Number(run.earnedCores) || 0));
+    const gainedQuanta = Math.max(0, Math.round(Number(run.earnedQuanta) || 0));
+    const gainedAstra = Math.max(0, Math.round(Number(run.earnedAstra) || 0));
 
     const st = RB.state;
     st.bits += gainedBits;
@@ -1919,15 +2042,31 @@ window.RB = window.RB || {};
     }
   }
 
+  function drawRoundRect(x, y, w, h, r) {
+    const rad = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
+    c2d.beginPath();
+    if (typeof c2d.roundRect === "function") {
+      c2d.roundRect(x, y, w, h, rad);
+    } else {
+      c2d.moveTo(x + rad, y);
+      c2d.arcTo(x + w, y, x + w, y + h, rad);
+      c2d.arcTo(x + w, y + h, x, y + h, rad);
+      c2d.arcTo(x, y + h, x, y, rad);
+      c2d.arcTo(x, y, x + w, y, rad);
+      c2d.closePath();
+    }
+  }
+
   function drawPoly(x, y, r, sides, rot) {
+    const safeR = Math.max(0.5, Number.isFinite(r) ? r : 1);
     c2d.beginPath();
     if (sides === 0) {
-      c2d.arc(x, y, r, 0, Math.PI * 2);
+      c2d.arc(x, y, safeR, 0, Math.PI * 2);
     } else {
       for (let i = 0; i < sides; i++) {
         const a = rot + (Math.PI * 2 * i) / sides;
-        const px = x + Math.cos(a) * r;
-        const py = y + Math.sin(a) * r;
+        const px = x + Math.cos(a) * safeR;
+        const py = y + Math.sin(a) * safeR;
         if (i === 0) c2d.moveTo(px, py);
         else c2d.lineTo(px, py);
       }
@@ -1955,7 +2094,7 @@ window.RB = window.RB || {};
 
     if (r.buffed) {
       // 上品な極細シアン回転アーク（黄色ベタ輪とイナズマを廃止）
-      const ar = r.role === "titan" ? 27 : 16;
+      const ar = r.role === "dreadnought" ? 31 : r.role === "titan" ? 27 : 16;
       c2d.strokeStyle = "rgba(125, 249, 255, 0.85)";
       c2d.lineWidth = 1.6;
       c2d.beginPath();
@@ -1970,7 +2109,7 @@ window.RB = window.RB || {};
     c2d.translate(-r.recoil * 4, 0);
 
     const flame = (r.rushing ? 12 : 5) + Math.sin(r.bob * 2.5) * 2.5;
-    const backX = r.role === "titan" ? -20 : r.role === "carrier" ? -16 : -10;
+    const backX = r.role === "dreadnought" ? -22 : r.role === "titan" ? -20 : r.role === "carrier" ? -16 : -10;
     c2d.fillStyle = r.rushing ? "#aefaff" : r.role === "berserker" ? "#ff7a2e" : "#00e8ff";
     c2d.beginPath();
     c2d.moveTo(backX, -3.5); c2d.lineTo(backX - flame, 0); c2d.lineTo(backX, 3.5);
@@ -1978,7 +2117,7 @@ window.RB = window.RB || {};
 
     if (r.role === "striker") {
       c2d.fillStyle = "#17324d"; c2d.strokeStyle = "#00e8ff"; c2d.lineWidth = 2;
-      c2d.beginPath(); c2d.roundRect(-10, -9, 20, 18, 5); c2d.fill(); c2d.stroke();
+      drawRoundRect(-10, -9, 20, 18, 5); c2d.fill(); c2d.stroke();
       c2d.fillStyle = "#9befff"; c2d.fillRect(8, -6, 6, 3); c2d.fillRect(8, 3, 6, 3);
       c2d.fillStyle = "#00e8ff"; c2d.fillRect(2, -5, 4, 10);
     } else if (r.role === "sniper") {
@@ -1988,7 +2127,7 @@ window.RB = window.RB || {};
       c2d.fillStyle = "#a3ff47"; c2d.beginPath(); c2d.arc(1, 0, 3, 0, Math.PI * 2); c2d.fill();
     } else if (r.role === "berserker") {
       c2d.fillStyle = "#3b1c0e"; c2d.strokeStyle = "#ff7a2e"; c2d.lineWidth = 2.2;
-      c2d.beginPath(); c2d.roundRect(-10, -10, 19, 20, 4); c2d.fill(); c2d.stroke();
+      drawRoundRect(-10, -10, 19, 20, 4); c2d.fill(); c2d.stroke();
       c2d.strokeStyle = "#ffd166"; c2d.lineWidth = 3;
       c2d.beginPath(); c2d.moveTo(8, -11); c2d.lineTo(17, 0); c2d.lineTo(8, 11); c2d.stroke();
       c2d.fillStyle = "#ff7a2e"; c2d.fillRect(1, -5, 4, 10);
@@ -2004,7 +2143,7 @@ window.RB = window.RB || {};
       c2d.beginPath(); c2d.arc(4, -3.5, 2, 0, Math.PI * 2); c2d.arc(4, 3.5, 2, 0, Math.PI * 2); c2d.fill();
     } else if (r.role === "carrier") {
       c2d.fillStyle = "#0e2b3d"; c2d.strokeStyle = "#5ceeff"; c2d.lineWidth = 2.4;
-      c2d.beginPath(); c2d.roundRect(-16, -13, 30, 26, 6); c2d.fill(); c2d.stroke();
+      drawRoundRect(-16, -13, 30, 26, 6); c2d.fill(); c2d.stroke();
       c2d.fillStyle = "#b8f8ff"; c2d.fillRect(10, -7, 10, 4); c2d.fillRect(10, 3, 10, 4);
       c2d.fillStyle = "#00f0ff"; c2d.beginPath(); c2d.arc(0, 0, 5.5, 0, Math.PI * 2); c2d.fill();
     } else if (r.role === "gravity") {
@@ -2043,9 +2182,11 @@ window.RB = window.RB || {};
   }
 
   function renderRun() {
-    if (!run.active && !run.ended) return;
+    if ((!run.active && !run.ended) || !run.stats || !c2d) return;
+    if (!syncCanvasIfNeeded()) return;
     const s = run.stats;
     c2d.save();
+    c2d.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
 
     c2d.fillStyle = s.sector.bg;
     c2d.fillRect(0, 0, run.viewW, run.viewH);
@@ -2240,13 +2381,14 @@ window.RB = window.RB || {};
 
     // シャープな幾何学衝撃波リング（六角形＆極細円・高速フェードで視界クリア！）
     for (const r of run.rings) {
+      const safeR = Math.max(0.5, Number.isFinite(r.r) ? r.r : 1);
       c2d.strokeStyle = r.color;
       c2d.globalAlpha = Math.max(0, r.life * 0.72);
       c2d.lineWidth = (r.lw || 1.6) * Math.max(0.4, r.life);
       if (r.sides && r.sides > 0) {
-        drawPoly(r.x, r.y, r.r, r.sides, run.clock * 0.5);
+        drawPoly(r.x, r.y, safeR, r.sides, run.clock * 0.5);
       } else {
-        c2d.beginPath(); c2d.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+        c2d.beginPath(); c2d.arc(r.x, r.y, safeR, 0, Math.PI * 2);
       }
       c2d.stroke();
     }
@@ -2277,7 +2419,7 @@ window.RB = window.RB || {};
 
     // 軌道精密ターゲット着弾（縦に画面を塞ぐ太棒を廃止→収束する六角ロックオン照準＋十字閃光！）
     for (const ob of run.orbitals) {
-      const ratio = ob.life / ob.maxLife;
+      const ratio = Math.max(0, Math.min(1, ob.life / (ob.maxLife || 0.42)));
       c2d.save();
       c2d.translate(ob.x, ob.y);
       c2d.rotate((1 - ratio) * 1.4);
@@ -2336,7 +2478,7 @@ window.RB = window.RB || {};
 
     // 敵ノード（ベタ塗り廃止→暗いメタル装甲＋鮮やかなネオン二重エッジ＋内部エネルギー核）
     for (const n of run.nodes) {
-      const rad = n.r * n.scale;
+      const rad = Math.max(2, n.r * Math.max(0.1, n.scale));
       let col = n.flash > 0.2 ? "#ffffff" : n.color;
       if (n.type === "fever") col = `hsl(${(run.clock * 220 + n.x) % 360}, 95%, 66%)`;
       if (n.type === "bomb" && Math.sin(run.clock * 16 + n.x) > 0.25) col = "#ffb84d";
@@ -2402,11 +2544,11 @@ window.RB = window.RB || {};
       }
 
       // シールドバリアリング
-      if (n.shield > 0) {
+      if (n.shield > 0 && n.maxShield > 0) {
         c2d.strokeStyle = "#5ceeff";
         c2d.lineWidth = 2.6;
         c2d.beginPath();
-        c2d.arc(n.x, n.y, rad + 6, n.rot, n.rot + Math.PI * 2 * (n.shield / n.maxShield));
+        c2d.arc(n.x, n.y, Math.max(2, rad + 6), n.rot, n.rot + Math.PI * 2 * Math.max(0, Math.min(1, n.shield / n.maxShield)));
         c2d.stroke();
       }
 
@@ -2547,6 +2689,19 @@ window.RB = window.RB || {};
 
     for (const r of run.robots) drawRobot(r);
 
+    // CHALLENGE 05（ロボ出撃禁止ルール）時にバグと誤認されないよう戦場内にも明示表示
+    if (s.cMods && s.cMods.noRobots && run.active) {
+      c2d.save();
+      c2d.fillStyle = "rgba(255, 115, 144, 0.82)";
+      c2d.font = `800 ${Math.round(13 * run.worldScale)}px monospace`;
+      c2d.textAlign = "center";
+      const msg = window.RB.state && window.RB.state.lang === "en"
+        ? "SOLO COMMANDER CHALLENGE — 0 ROBOTS DEPLOYED (ATTACK WITH CURSOR)"
+        : "チャレンジ制約：ロボ出撃禁止モード（カーソル操作で直接攻撃）";
+      c2d.fillText(msg, run.w / 2, run.h - 18 * run.worldScale);
+      c2d.restore();
+    }
+
     // 司令官レティクル（noCmd チャレンジ時は非表示）
     if (run.mouse.inside && run.active && !s.cMods.noCmd) {
       const mx = run.mouse.x, my = run.mouse.y;
@@ -2608,7 +2763,7 @@ window.RB = window.RB || {};
 
   function updatePlayHud() {
     const RB = window.RB;
-    const pct = Math.max(0, Math.min(100, (run.timeLeft / run.maxTime) * 100));
+    const pct = Math.max(0, Math.min(100, (run.timeLeft / Math.max(0.1, run.maxTime)) * 100));
     document.getElementById("timer-fill").style.width = pct + "%";
     const fTag = run.feverLeft > 0 ? `  ·  FEVER ${run.feverLeft.toFixed(1)}s` : "";
     const wTag = run.wave > 1 ? `WAVE ${run.wave}  ·  ` : "";
@@ -2644,6 +2799,7 @@ window.RB = window.RB || {};
     resizeCanvas,
     startRun,
     finishRun,
+    abortRun,
     cancelAutoRedeploy,
     scheduleAutoRedeploy,
     updateRun,
