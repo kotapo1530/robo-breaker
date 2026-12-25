@@ -399,6 +399,10 @@ window.RB = window.RB || {};
     const pad = 46;
     let x = pos ? pos.x : pad + Math.random() * (run.w - pad * 2);
     let y = pos ? pos.y : pad + Math.random() * (run.h - pad * 2);
+    if (!pos && type === "boss") {
+      x = run.w * (0.24 + Math.random() * 0.52);
+      y = run.h * (0.26 + Math.random() * 0.48);
+    }
 
     if (!pos && run.nodes.length < 10 && Math.hypot(x - run.w / 2, y - run.h / 2) < 95) {
       const a = Math.random() * Math.PI * 2;
@@ -423,12 +427,12 @@ window.RB = window.RB || {};
       fever:      { r: 21, hp: 9.0,  sh: 0,  color: "#ff66e5", bits: 20,  cores: 0, sides: 5 },
       core:       { r: 20, hp: 16.0, sh: 0,  color: "#c45aff", bits: 10,  cores: 1, sides: 4 },
       boss: {
-        r: isMegaBoss ? 56 : 42,
-        hp: isMegaBoss ? 260 : 125,
-        sh: s.sector.id >= 2 ? (isMegaBoss ? 140 : 52) : 0,
+        r: isMegaBoss ? 56 : 44,
+        hp: isMegaBoss ? 480 : 280,
+        sh: s.sector.id >= 2 ? (isMegaBoss ? 220 : 95) : 0,
         color: isMegaBoss ? "#ff2a85" : "#ff4db8",
-        bits: isMegaBoss ? 320 : 130,
-        cores: isMegaBoss ? 10 : 5,
+        bits: isMegaBoss ? 340 : 150,
+        cores: isMegaBoss ? 12 : 6,
         sides: isMegaBoss ? 8 : 6,
       },
     };
@@ -447,6 +451,7 @@ window.RB = window.RB || {};
       cores: d.cores,
       sides: d.sides,
       isMegaBoss,
+      spawnProtect: type === "boss" ? 1.05 : 0,
       flash: 0,
       scale: 0.15,
       rot: Math.random() * Math.PI,
@@ -479,7 +484,7 @@ window.RB = window.RB || {};
   }
 
   function damageNode(node, amount, fromX, fromY, allowChain = true, allowCrit = true) {
-    if (!node || node.hp <= 0) return;
+    if (!node || node.hp <= 0 || node.spawnProtect > 0) return;
     const s = run.stats;
     let dmg = amount;
     let isCrit = false;
@@ -1511,6 +1516,7 @@ window.RB = window.RB || {};
     for (let i = run.nodes.length - 1; i >= 0; i--) {
       const n = run.nodes[i];
       if (n.hp <= 0) { run.nodes.splice(i, 1); continue; }
+      if (n.spawnProtect > 0) n.spawnProtect = Math.max(0, n.spawnProtect - dt);
 
       // 逃走トレジャー敵：近くのロボやカーソルから逃げる！
       if (n.type === "runner") {
@@ -1761,20 +1767,30 @@ window.RB = window.RB || {};
     }
 
     const secBanner = document.getElementById("sum-unlock-banner");
+    const nextSecBtn = document.getElementById("btn-next-sector");
     if (run.challengeClearedNow) {
       secBanner.style.display = "inline-block";
       secBanner.textContent = RB.t("chalClearedBanner");
+      if (nextSecBtn) nextSecBtn.style.display = "none";
     } else if (run.unlockedNewSector) {
       secBanner.style.display = "inline-block";
       secBanner.textContent = RB.t("sectorUnlocked", { name: `${run.unlockedNewSector.code} · ${RB.pickLang(run.unlockedNewSector.name)}` });
+      if (nextSecBtn) {
+        nextSecBtn.style.display = "inline-flex";
+        nextSecBtn.innerHTML = `${RB.icon("play")} ${RB.t("nextSectorBtn", { code: run.unlockedNewSector.code })}`;
+      }
     } else {
       secBanner.style.display = "none";
+      if (nextSecBtn) nextSecBtn.style.display = "none";
     }
+
+    const bossBar = document.getElementById("boss-hud-bar");
+    if (bossBar) bossBar.classList.remove("show");
 
     document.getElementById("run-summary").classList.add("show");
 
-    // 時間切れ自然終了＆自動再出撃ONなら3秒後に放置のまま自動再出撃（チャレンジ初クリア時は停止）
-    if (!isManual && RB.state.autoRedeploy && !run.challengeClearedNow) {
+    // 時間切れ自然終了＆自動再出撃ONなら3秒後に放置のまま自動再出撃（チャレンジ初クリア／新セクター初解放時は通知を見逃さないよう停止）
+    if (!isManual && RB.state.autoRedeploy && !run.challengeClearedNow && !run.unlockedNewSector) {
       scheduleAutoRedeploy(3000);
     }
   }
@@ -2110,6 +2126,32 @@ window.RB = window.RB || {};
         c2d.stroke();
       }
 
+      // BOSS専用の存在感マーカー＆登場ロックオン演出
+      if (n.type === "boss") {
+        c2d.save();
+        if (n.spawnProtect > 0) {
+          const pr = n.spawnProtect / 1.05;
+          c2d.strokeStyle = "#ff4db8";
+          c2d.lineWidth = 2.4;
+          drawPoly(n.x, n.y, rad + 18 + pr * 70, 6, run.clock * 4);
+          c2d.stroke();
+          c2d.fillStyle = "#ff85c8";
+          c2d.font = "900 12px monospace";
+          c2d.textAlign = "center";
+          c2d.fillText("BOSS ARRIVING", n.x, n.y - rad - 16);
+        } else {
+          c2d.strokeStyle = "rgba(255, 77, 184, 0.42)";
+          c2d.lineWidth = 1.6;
+          drawPoly(n.x, n.y, rad + 11, n.sides, -n.rot * 0.6);
+          c2d.stroke();
+          c2d.fillStyle = "#ff85c8";
+          c2d.font = "900 11px monospace";
+          c2d.textAlign = "center";
+          c2d.fillText(n.isMegaBoss ? "OMEGA TITAN" : "BOSS", n.x, n.y - rad - 10);
+        }
+        c2d.restore();
+      }
+
       // HPバー
       if (n.hp < n.maxHp || n.type === "boss") {
         const bw = n.r * 2.1;
@@ -2283,6 +2325,25 @@ window.RB = window.RB || {};
     document.getElementById("hud-kills").textContent = RB.fmt(run.kills);
     document.getElementById("hud-earned").textContent = "+" + RB.fmt(Math.round(run.earnedBits));
     document.getElementById("hud-combo").textContent = run.combo >= 3 ? `${run.combo} COMBO` : "";
+
+    // アリーナ上部のBOSS専用HPバー更新
+    const bossBar = document.getElementById("boss-hud-bar");
+    if (bossBar) {
+      const bosses = run.active ? run.nodes.filter(n => n.type === "boss" && n.hp > 0) : [];
+      if (bosses.length > 0) {
+        const b = bosses[0];
+        bossBar.classList.add("show");
+        const secCode = run.stats.sector.code;
+        const label = b.isMegaBoss ? `${secCode} · OMEGA TITAN` : `${secCode} · BOSS`;
+        document.getElementById("bh-name").textContent = bosses.length > 1 ? `${label} (×${bosses.length})` : label;
+        const shStr = b.shield > 0 ? `SH ${RB.fmt(b.shield)} · ` : "";
+        document.getElementById("bh-hp-txt").textContent = `${shStr}HP ${RB.fmt(Math.ceil(b.hp))} / ${RB.fmt(Math.ceil(b.maxHp))}`;
+        document.getElementById("bh-hp-fill").style.width = `${Math.max(0, Math.min(100, (b.hp / b.maxHp) * 100))}%`;
+        document.getElementById("bh-sh-fill").style.width = b.maxShield > 0 ? `${Math.max(0, Math.min(100, (b.shield / b.maxShield) * 100))}%` : "0%";
+      } else {
+        bossBar.classList.remove("show");
+      }
+    }
   }
 
   window.RB.Game = {

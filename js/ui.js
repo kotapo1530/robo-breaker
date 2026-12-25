@@ -939,6 +939,15 @@ window.RB = window.RB || {};
     // 起動＆戦闘ボタン（Eventオブジェクト誤渡し防止のためラムダで包む）
     document.getElementById("btn-start-run").addEventListener("click", () => RB.Game.startRun(null));
     document.getElementById("btn-replay-now").addEventListener("click", () => RB.Game.startRun(RB.Game.run.activeChallenge || null));
+    document.getElementById("btn-next-sector").addEventListener("click", () => {
+      const next = RB.Game.run.unlockedNewSector;
+      if (next) {
+        RB.state.selectedSector = next.id;
+        RB.saveState();
+        updateTopBar();
+      }
+      RB.Game.startRun(null);
+    });
     document.getElementById("btn-to-hub").addEventListener("click", () => switchScreen("hub"));
     document.getElementById("btn-end-run").addEventListener("click", () => RB.Game.finishRun(true));
     document.getElementById("btn-auto-run").addEventListener("click", () => {

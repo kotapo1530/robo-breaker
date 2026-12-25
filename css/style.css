@@ -1033,6 +1033,64 @@ button.icon-btn.gold { border-color: var(--gold); color: var(--gold); background
   height: 100%;
 }
 
+/* BOSS LIVE HP BAR (TOP OF ARENA) */
+#boss-hud-bar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(440px, 84%);
+  background: rgba(18, 6, 16, 0.88);
+  border: 1px solid rgba(255, 77, 184, 0.72);
+  border-radius: 9px;
+  padding: 6px 11px 8px;
+  pointer-events: none;
+  display: none;
+  z-index: 18;
+  box-shadow: 0 0 22px rgba(255, 42, 133, 0.35);
+}
+#boss-hud-bar.show { display: block; }
+.bh-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: #ff85c8;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+#bh-hp-txt { color: #ffffff; font-size: 10.5px; }
+.bh-track {
+  position: relative;
+  height: 9px;
+  background: #140812;
+  border: 1px solid rgba(255, 77, 184, 0.35);
+  border-radius: 99px;
+  overflow: hidden;
+}
+#bh-hp-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff2a85, #ff6b6b);
+  transition: width 0.06s linear;
+}
+#bh-sh-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(56, 182, 255, 0.72), rgba(125, 249, 255, 0.88));
+  transition: width 0.06s linear;
+}
+
+.next-sec-btn {
+  background: linear-gradient(135deg, #ffbe3b, #ff5ec4) !important;
+  color: #0b0612 !important;
+  box-shadow: 0 0 26px rgba(255, 190, 59, 0.55) !important;
+}
+
 /* BOSS WARNING OVERLAY */
 #boss-warning {
   position: absolute;

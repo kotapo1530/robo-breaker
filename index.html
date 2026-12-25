@@ -266,6 +266,17 @@
     <div id="arena-frame">
       <canvas id="game-canvas"></canvas>
 
+      <div id="boss-hud-bar">
+        <div class="bh-head mono">
+          <span id="bh-name">SECTOR 01 BOSS</span>
+          <span id="bh-hp-txt">0 / 0</span>
+        </div>
+        <div class="bh-track">
+          <div id="bh-hp-fill"></div>
+          <div id="bh-sh-fill"></div>
+        </div>
+      </div>
+
       <div id="boss-warning">
         <div class="bw-title mono" id="bw-title">WARNING // TITAN DETECTED</div>
         <div class="bw-sub" id="bw-sub"></div>
@@ -297,6 +308,7 @@
           </div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+          <button class="cta-btn next-sec-btn" id="btn-next-sector" style="display:none;"></button>
           <button class="cta-btn" id="btn-to-hub"></button>
           <button class="sub-btn" id="btn-replay-now"></button>
         </div>
