@@ -393,6 +393,7 @@ window.RB = window.RB || {};
       else if (s.healerChance > 0 && r < (acc += s.healerChance)) type = "healer";
       else if (s.phantomChance > 0 && r < (acc += s.phantomChance)) type = "phantom";
       else if (s.runnerChance > 0 && r < (acc += s.runnerChance)) type = "runner";
+      else if (s.bombChance > 0 && r < (acc += s.bombChance)) type = "bomb";
       else if (s.shieldChance > 0 && r < (acc += s.shieldChance)) type = "shield";
       else if (s.coreNodeChance > 0 && r < (acc += s.coreNodeChance)) type = "core";
       else if (r < (acc += s.goldChance)) type = "gold";
@@ -482,7 +483,8 @@ window.RB = window.RB || {};
       const a = Math.random() * Math.PI * 2;
       const d = Math.random() * 75;
       let t = Math.random() < 0.65 ? "mini" : "normal";
-      if (i === 1 && s.splitChance > 0 && Math.random() < 0.5) t = "split";
+      if (i === 0 && s.bombChance > 0 && Math.random() < 0.45) t = "bomb";
+      else if (i === 1 && s.splitChance > 0 && Math.random() < 0.5) t = "split";
       spawnEnemyNode(t, {
         x: Math.max(30, Math.min(run.w - 30, cx + Math.cos(a) * d)),
         y: Math.max(30, Math.min(run.h - 30, cy + Math.sin(a) * d)),
@@ -658,7 +660,23 @@ window.RB = window.RB || {};
       }
     }
 
-    // 爆弾コア敵の周囲誘爆・連鎖ノヴァ誘爆は廃止（ロボットが直接当てた分だけ気持ちよく割れる！）
+    // 爆弾コア敵：0.16秒の目に見える炎の衝撃波が広がってから爆発！（一瞬で消えずドミノ爆発が目で追える！）
+    if (node.type === "bomb") {
+      const bRad = 165 * s.blastScale;
+      if (run.delayedBlasts.length < 24) {
+        run.delayedBlasts.push({
+          kind: "bomb",
+          x: node.x, y: node.y,
+          rad: bRad,
+          dmg: 12 * s.sector.hpMult * s.bombPowerMult * s.blastDmgMult,
+          color: "#ff6b2b",
+          timer: 0.16,
+          maxTimer: 0.16,
+          allowCrit: true,
+        });
+      }
+    }
+
     // 連鎖引き寄せ爆縮
     if (s.clusterPullLv > 0) {
       const pr = 85 + s.clusterPullLv * 35;
@@ -670,6 +688,24 @@ window.RB = window.RB || {};
           o.vx += (dx / d) * 145;
           o.vy += (dy / d) * 145;
         }
+      }
+    }
+
+    // ノヴァ連鎖誘爆：0.15秒の目に見える連鎖ライン＆六角波が広がってから次へドミノ誘爆！
+    if (node.novaChain > 0) {
+      const nRad = (96 + s.novaSuperLv * 18) * s.blastScale;
+      if (run.delayedBlasts.length < 24) {
+        run.delayedBlasts.push({
+          kind: "nova",
+          x: node.x, y: node.y,
+          rad: nRad,
+          dmg: 1.8 * s.atkMult * s.blastDmgMult,
+          color: "#ff9f43",
+          timer: 0.15,
+          maxTimer: 0.15,
+          passChain: node.novaChain - 1,
+          allowCrit: false,
+        });
       }
     }
 
@@ -1131,6 +1167,8 @@ window.RB = window.RB || {};
               if (RB.state.shake) run.shake = Math.min(3.2, Math.max(run.shake, 1.6));
               for (const o of run.nodes) {
                 if (o.hp > 0 && Math.hypot(o.x - r.x, o.y - r.y) <= rad + o.r) {
+                  o.novaChain = Math.max(o.novaChain, 1 + s.novaSuperLv);
+                  addBeam({ kind: "slash", x1: r.x, y1: r.y, x2: o.x, y2: o.y, color: "#ffb347", life: 0.65, width: 1.4 });
                   damageNode(o, 4.2 * s.atkMult * dmgBuff * (1 + s.novaSuperLv * 0.45) * s.blastDmgMult, r.x, r.y, false, true);
                 }
               }
@@ -1210,6 +1248,7 @@ window.RB = window.RB || {};
               addRing({ x: t.x, y: t.y, r: 16, maxR: nRad * 0.9, color: "#ffe08a", life: 0.95, sides: 6, lw: 2.2 });
               for (const o of run.nodes) {
                 if (o.hp > 0 && Math.hypot(o.x - t.x, o.y - t.y) <= nRad + o.r) {
+                  o.novaChain = Math.max(o.novaChain, 3);
                   damageNode(o, 7.5 * s.atkMult * dmgBuff * dMult * s.blastDmgMult, t.x, t.y, false, true);
                 }
               }
@@ -1413,10 +1452,12 @@ window.RB = window.RB || {};
       if (w.life <= 0) {
         if (w.collapseLv > 0) {
           const rad = w.r * 1.15;
-          addRing({ x: w.x, y: w.y, r: 20, maxR: rad * 0.9, color: "#d8a8ff", life: 0.9, sides: 6, lw: 2.0 });
+          addRing({ x: w.x, y: w.y, r: 20, maxR: rad * 0.95, color: "#d8a8ff", life: 0.95, sides: 6, lw: 2.4 });
           RB.Audio.shot("nova");
+          let links = 0;
           for (const n of run.nodes) {
             if (n.hp > 0 && Math.hypot(n.x - w.x, n.y - w.y) <= rad + n.r) {
+              if (links++ < 10) addBeam({ kind: "slash", x1: w.x, y1: w.y, x2: n.x, y2: n.y, color: "#e5c4ff", life: 0.72, width: 1.6 });
               damageNode(n, w.dmg * (5.5 * w.collapseLv) * s.blastDmgMult, w.x, w.y, false, true);
             }
           }
@@ -1448,15 +1489,33 @@ window.RB = window.RB || {};
       if (sw.life <= 0) run.sweeps.splice(i, 1);
     }
 
-    // 時間差爆破
+    // 時間差爆破（爆弾コア誘爆・ノヴァ連鎖誘爆・レール余波：目に見える衝撃波が広がり切った瞬間に着弾！）
     for (let i = run.delayedBlasts.length - 1; i >= 0; i--) {
       const db = run.delayedBlasts[i];
       db.timer -= scaledDt;
       if (db.timer <= 0) {
-        addRing({ x: db.x, y: db.y, r: 8, maxR: db.rad * 0.85, color: db.color, life: 0.78, sides: 6, lw: 1.6 });
+        addRing({ x: db.x, y: db.y, r: db.rad * 0.5, maxR: db.rad * 0.98, color: db.color, life: 0.85, sides: 6, lw: db.kind === "bomb" ? 2.4 : 1.9 });
+        if (db.kind === "bomb") {
+          RB.Audio.boom(false);
+          if (RB.state.shake) run.shake = Math.min(3.2, Math.max(run.shake, 2.0));
+        } else if (db.kind === "nova") {
+          RB.Audio.shot("nova");
+        }
+        let rays = 0;
         for (const n of run.nodes) {
           if (n.hp > 0 && Math.hypot(n.x - db.x, n.y - db.y) <= db.rad + n.r) {
-            damageNode(n, db.dmg, db.x, db.y, false, false);
+            if (db.passChain && db.passChain > 0) {
+              n.novaChain = Math.max(n.novaChain, db.passChain);
+            }
+            if ((db.kind === "bomb" || db.kind === "nova") && rays++ < 8) {
+              addBeam({
+                kind: "slash",
+                x1: db.x, y1: db.y, x2: n.x, y2: n.y,
+                color: db.kind === "bomb" ? "#ff9248" : "#ffd166",
+                life: 0.72, width: db.kind === "bomb" ? 1.8 : 1.5,
+              });
+            }
+            damageNode(n, db.dmg, db.x, db.y, false, Boolean(db.allowCrit));
           }
         }
         run.delayedBlasts.splice(i, 1);
@@ -1993,6 +2052,61 @@ window.RB = window.RB || {};
       c2d.strokeStyle = "rgba(235, 250, 255, 0.92)";
       c2d.lineWidth = 1.6;
       c2d.beginPath(); c2d.arc(0, 0, 17, 0, Math.PI * 2); c2d.stroke();
+
+      // 崩壊ビッグバン直前（残り0.45秒）の収束予兆リング：爆発前に「今潰れて弾ける！」と一目でわかる！
+      if (w.collapseLv > 0 && w.life < 0.45) {
+        const cr = Math.max(0, w.life / 0.45);
+        c2d.strokeStyle = `rgba(224, 175, 255, ${0.95 - cr * 0.45})`;
+        c2d.lineWidth = 2.4;
+        c2d.beginPath(); c2d.arc(0, 0, 18 + w.r * 0.95 * cr, 0, Math.PI * 2); c2d.stroke();
+        c2d.fillStyle = `rgba(216, 168, 255, ${(1 - cr) * 0.22})`;
+        c2d.beginPath(); c2d.arc(0, 0, 18 + w.r * 0.95 * cr, 0, Math.PI * 2); c2d.fill();
+      }
+      c2d.restore();
+    }
+
+    // 爆弾コア＆ノヴァ連鎖の可視化衝撃波（広がる爆風範囲＋連鎖ラインを見せて「何で消えたか」を一目瞭然に！）
+    for (const db of run.delayedBlasts) {
+      const maxT = db.maxTimer || 0.16;
+      const prog = Math.max(0.08, Math.min(1, 1 - db.timer / maxT));
+      const curR = db.rad * prog;
+      c2d.save();
+      if (db.kind === "bomb" || db.kind === "nova") {
+        // 爆風範囲の薄い発光フィル＋クッキリ外枠リング
+        c2d.fillStyle = db.kind === "bomb" ? "rgba(255, 107, 43, 0.09)" : "rgba(255, 179, 71, 0.08)";
+        if (db.kind === "nova") drawPoly(db.x, db.y, curR, 6, run.clock * 2);
+        else { c2d.beginPath(); c2d.arc(db.x, db.y, curR, 0, Math.PI * 2); }
+        c2d.fill();
+
+        c2d.strokeStyle = db.color;
+        c2d.lineWidth = db.kind === "bomb" ? 2.6 : 2.1;
+        c2d.globalAlpha = 0.92;
+        c2d.stroke();
+
+        // 爆心地のフラッシュ核＋放射ショック線（ここから爆発した！が一瞬でわかる）
+        c2d.strokeStyle = "#fff3d1";
+        c2d.lineWidth = 1.4;
+        const spokeCount = db.kind === "bomb" ? 8 : 6;
+        for (let sp = 0; sp < spokeCount; sp++) {
+          const sa = (Math.PI * 2 * sp) / spokeCount + prog * 0.4;
+          c2d.beginPath();
+          c2d.moveTo(db.x + Math.cos(sa) * curR * 0.35, db.y + Math.sin(sa) * curR * 0.35);
+          c2d.lineTo(db.x + Math.cos(sa) * curR * 0.96, db.y + Math.sin(sa) * curR * 0.96);
+          c2d.stroke();
+        }
+        // ノヴァ連鎖中は「次に巻き込む敵」へ細い予兆リンク線を描画！
+        if (db.kind === "nova") {
+          c2d.strokeStyle = "rgba(255, 214, 102, 0.55)";
+          c2d.lineWidth = 1.2;
+          let shown = 0;
+          for (const n of run.nodes) {
+            if (n.hp > 0 && Math.hypot(n.x - db.x, n.y - db.y) <= db.rad + n.r) {
+              c2d.beginPath(); c2d.moveTo(db.x, db.y); c2d.lineTo(n.x, n.y); c2d.stroke();
+              if (++shown >= 6) break;
+            }
+          }
+        }
+      }
       c2d.restore();
     }
 
@@ -2119,9 +2233,17 @@ window.RB = window.RB || {};
       c2d.fill();
       c2d.globalAlpha = 1;
 
-      // 爆弾コア＆ヒール敵の内部アイコン
+      // 爆弾コア＆ヒール敵の内部アイコン（爆弾コアは機雷スパイク＋警告枠で一目で「爆弾！」とわかるデザイン）
       if (n.type === "bomb") {
-        c2d.strokeStyle = "#fff"; c2d.lineWidth = 1.8;
+        c2d.strokeStyle = "#ffb84d"; c2d.lineWidth = 2.0;
+        for (let sp = 0; sp < 8; sp++) {
+          const sa = n.rot + (Math.PI * 2 * sp) / 8;
+          c2d.beginPath();
+          c2d.moveTo(n.x + Math.cos(sa) * (rad - 1), n.y + Math.sin(sa) * (rad - 1));
+          c2d.lineTo(n.x + Math.cos(sa) * (rad + 6), n.y + Math.sin(sa) * (rad + 6));
+          c2d.stroke();
+        }
+        c2d.strokeStyle = "#fff"; c2d.lineWidth = 1.9;
         c2d.beginPath(); c2d.moveTo(n.x - 5, n.y); c2d.lineTo(n.x + 5, n.y); c2d.moveTo(n.x, n.y - 5); c2d.lineTo(n.x, n.y + 5); c2d.stroke();
       } else if (n.type === "healer") {
         c2d.strokeStyle = "#e6fff3"; c2d.lineWidth = 2.4;
@@ -2134,6 +2256,18 @@ window.RB = window.RB || {};
           drawPoly(n.x, n.y, rad + al * 4.5, 8, n.rot * (al % 2 === 0 ? -0.7 : 0.7));
           c2d.stroke();
         }
+      }
+
+      // ノヴァ誘爆マーク（連鎖チャージが付いた敵には回転する橙金の菱形ターゲット枠を表示＝倒すと連鎖爆発する目印！）
+      if (n.novaChain > 0) {
+        c2d.save();
+        c2d.strokeStyle = "#ffb84d";
+        c2d.lineWidth = 1.8;
+        c2d.setLineDash([4, 3]);
+        drawPoly(n.x, n.y, rad + 7, 4, run.clock * 3.5);
+        c2d.stroke();
+        c2d.setLineDash([]);
+        c2d.restore();
       }
 
       // シールドバリアリング
